@@ -39,6 +39,20 @@ class DocumentTests(unittest.TestCase):
             with self.subTest(value=value),self.assertRaises(ValueError):
                 self.manual(value,fragment)
 
+    def test_split_exponents(self):
+        for parts in (["1","e3"],["1","e","3"],["1","×","10","3"],["3","±","1"],["-","3"]):
+            words=[dict(text=t,x0=10+i*10,x1=17+i*10,top=10,bottom=20) for i,t in enumerate(parts)]
+            with patch("studio.review.pages_from_bytes",return_value=[dict(page=1,width=200,height=100,words=words)]):
+                work=Workspace(b"test","example.pdf")
+            for i,t in enumerate(parts):
+                if not t[-1].isdigit():
+                    continue
+                a=dict(doc=0,page=1,box=[9+i*10,9,18+i*10,21])
+                rec=dict(rate=t.strip("e"),sample="A",experiment="B",light=None,unit="mmol/g/h",
+                         donor_added=None,anchors={"rate":a})
+                with self.subTest(parts=parts,i=i), self.assertRaises(ValueError):
+                    work.confirm(rec)
+
     def test_converted_rate(self):
         d=self.manual("0.028","0.028")
         self.assertEqual(d["status"],"COMPLETE")

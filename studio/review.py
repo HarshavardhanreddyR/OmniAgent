@@ -20,16 +20,28 @@ DEMO_SHA = '82e8191fa8719153b51be2821ab6e180df32818278c4e3a38bcf1af4750ea040'
 FIELDS = ('rate','light','donor_added')
 
 
-def rate_token(snippet):
-    """Conservative transcription: ambiguous magnitudes must not be split into digits."""
-    if re.search(r'\d\s*(?:[Ee]\s*[+\-−]?\s*\d|[x×·*]\s*10|[⁰¹²³⁴⁵⁶⁷⁸⁹])',snippet):
+def rate_token(page, box):
+    """Require a standalone decimal and check adjacent words outside the selection."""
+    chosen = select_words(page, box)
+    if len(chosen) != 1:
         return None
-    if re.search(r'[+\-−~≈<>≤≥±]\s*\d',snippet):
+    w = chosen[0]
+    if not re.fullmatch(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?", w['text']):
         return None
-    numbers=re.findall(r'(?<![\d.,])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?!\d|[.,]\d)',snippet)
-    if len(numbers)==1:
-        return numbers[0].replace(',','')
-    return None
+    height = w['bottom'] - w['top']
+    for n in page['words']:
+        if n is w or min(n['bottom'],w['bottom']) <= max(n['top'],w['top']):
+            continue
+        gap = max(w['x0'] - n['x1'], n['x0'] - w['x1'])
+        if gap > max(12, 1.3 * height):
+            continue
+        t = n['text']
+        if (re.fullmatch(r"[eE×x*^±+−~≈<>≤≥.,–-]|[eE][+−-]?\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+", t)
+                or re.search(r"\d[eE×x*^][+−-]?$", t)
+                or re.match(r"^[×x*^±.,+−–-]\d", t)
+                or re.fullmatch(r"[0-9]+(?:[.,][0-9]*)?", t)):
+            return None
+    return w['text'].replace(',', '')
 
 
 class Document:
@@ -132,7 +144,7 @@ class Workspace:
                 raise ValueError("请为每个已填写的字段标注原页。")
             snippet=self.snippet(a)
             if k=='rate':
-                if str(row[k]) != rate_token(snippet):
+                if str(row[k]) != rate_token(self.docs[a['doc']].pages[a['page']-1], a['box']):
                     raise ValueError("速率与所选原文不一致。请框选包含该完整数字的原文。")
             row['anchors'][k]={f:a[f] for f in ('doc','page','box')}
         prior=self.row(submitted['id']) if submitted.get('id') else None
