@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OmniAgent · 轨迹复核</title><link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/inspect.css"><script defer src="/inspect.js"></script>
+</head><body>
+<header><a href="/" class="logo"><img src="/mark.svg" alt="">OmniAgent</a><span>轨迹复核</span><a href="/batch">批量核验 ↗</a></header>
+<main>
+<div class="title"><div><h1>工具查过的答案，提交时变了吗？</h1>
+<p>比较草稿核验与最终决定。只有整份报告通过，宿主才会把它写入本地记录。</p></div>
+<button id="export" disabled>导出当前轨迹</button></div>
+<div id="scope">正在加载本地回放…</div>
+<nav aria-label="轨迹筛选"><select id="family" aria-label="业务场景"><option value="">全部场景</option><option value="api">API 延迟</option><option value="ml">模型评测</option></select>
+<div id="filters"></div></nav>
+<div class="layout"><aside aria-label="轨迹列表"></aside><section aria-live="polite"></section></div>
+<footer>只读回放 · 选择记录不会重新调用模型或向外部发布。R1 为第一条数据，完整记录里的行索引从 0 开始。</footer>
+</main></body></html>

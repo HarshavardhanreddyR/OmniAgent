@@ -130,6 +130,7 @@ async function run(next=overrides,note=''){
  const n=result.rows.filter(r=>r.status==='COMPLETE').length;
  originalPass=countBefore??n;
  const auto=autoMode(),edited=Object.keys(next).length;
+ $('filter').querySelector('[value="pass"]').textContent=auto?'找到支持行':'通过';
  $('sourceTitle').textContent=auto?'支持行':'引用';
  $('indicator').className=auto?'auto':'explicit';
  $('indicator').textContent=auto?'仅查找支持行，未检查原引用':'已检查原引用 · '+answers.columns[cfg.citation]+'　空白引用需人工确认';

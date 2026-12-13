@@ -18,11 +18,12 @@
 
 - [开始使用](#quick-start) · [两张表自动匹配、筛选异常、恢复工作区](docs/workflows.md)
 - [27 个场景及数据来源](docs/scenarios.md) · [PDF 原文核验](docs/演示指南.md)
+- [安装独立 SDK](docs/report-sdk.md) · [接入 Deep Agents / LangGraph](docs/host-integration.md) · [可运行的提交示例](examples/report_gate.py)
 - [Python 批量接口](docs/batch-api.md) · [可运行示例](examples/batch_demo.py) · [科研核心](docs/API.md)
 
 ## Quick start
 
-Verify the evidence behind a claim. Match objects, versions and conditions before comparing a value. Studio 0.4.1 runs on your machine. The table tools require Python 3.11+ and the standard library.
+Verify the evidence behind a claim. Match objects, versions and conditions before comparing a value. Studio 0.5.0 runs on your machine. The table tools require Python 3.11+ and the standard library.
 
 ```sh
 git clone https://github.com/longevitywxz/OmniAgent.git
@@ -34,11 +35,34 @@ Use **找出错引** for the version example or **批量核验** to check a tabl
 
 ![Recorded interaction showing the wrong version, corrected source and both decisions](docs/replay.gif)
 
+## Embed the report verifier
+
+Install the library from this checkout. The wheel has no runtime dependencies and does not include Studio. The following example runs entirely locally.
+
+```sh
+python -m pip install .
+python examples/report_gate.py
+```
+
+Keep the source, required records and output channel under host control. Recheck the **actual final report** even if an agent already checked its draft.
+
+```python
+from omniagent import EvidenceVerifier, Table
+
+source = Table(b"api,build,p95,unit\ncart,v1,80,ms\ncart,v2,80,ms\n", "metrics.csv")
+verifier = EvidenceVerifier(source, keys=["api", "build"], value="p95", unit="unit",
+                            expected=[{"api": "cart", "build": "v1"}])
+result = verifier.verify([{"api":"cart", "build":"v1", "p95":"80", "unit":"ms", "ref":"R2"}])
+assert not result["allowed"] and result["output"] is None
+assert result["code"] == "CITATION_KEY_MISMATCH"
+```
+
+[Connect a tool and a final check to Deep Agents and LangGraph](docs/host-integration.md). Studio's **轨迹复核** view replays 48 controlled reports. The framework executes real tool calls and routing with scripted chat responses. In these fixtures, using only the most recent tool verdict accepted two wrong submissions and rejected two valid ones. The strict reference join and the SDK both made zero decision errors. The exercise measures routing behavior, not natural model accuracy.
+
 ## Use the batch checker in Python
 
 ```python
-from studio.tables import Table
-from studio.batch import audit
+from omniagent import Table, audit
 
 source = Table(b"model,version,accuracy\nA,v1,91\nA,v2,91\n", "source.csv")
 claims = Table(b"model,version,accuracy,ref\nA,v1,91,R2\n", "answers.csv")

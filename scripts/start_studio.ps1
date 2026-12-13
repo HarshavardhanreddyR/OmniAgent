@@ -101,7 +101,7 @@ try {
         }
         $ready = Get-Ready $number
         if ($ready -and $ready.ok -eq $true -and $ready.app -ceq 'OmniAgent Studio' -and
-            $ready.instance -ceq $runtime.instance -and $ready.version -eq '0.4.1') {
+            $ready.instance -ceq $runtime.instance -and $ready.version -eq '0.5.0') {
             $chosen = $number; $reuse = $true; break
         }
     }

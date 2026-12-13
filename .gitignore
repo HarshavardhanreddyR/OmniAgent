@@ -19,4 +19,7 @@ runs/
 
 /demo-data/
 /workspace-data/
+/build/
+/dist/
+/*.egg-info/
 /omniagent-evidence*.json
