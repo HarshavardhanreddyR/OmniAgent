@@ -16,3 +16,7 @@ runs/
 
 /demo*.jsonl
 *.log
+
+/demo-data/
+/workspace-data/
+/omniagent-evidence*.json

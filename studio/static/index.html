@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OmniAgent · 文献核验工作台</title>
+<link rel="icon" href="/mark.svg"><link href="/style.css" rel="stylesheet">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="/mark.svg" alt="">OmniAgent</div>
+  <h1>文献核验工作台</h1>
+  <span class="local"><i></i> 本地运行</span>
+  <button id="demo" class="quiet" aria-label="示例论文" data-icon="refresh">示例论文</button>
+  <button id="import" data-icon="upload">导入 PDF</button>
+  <button id="save" class="primary" data-icon="download">导出记录</button>
+</header>
+<main>
+  <section class="reader" aria-label="原文阅读器">
+    <div class="document">
+      <div class="pdf" data-icon="file"></div>
+      <div class="docname"><strong id="title">正在准备阅读器</strong><small id="meta"></small></div>
+      <button class="quiet" id="add" data-icon="plus">补充材料</button>
+    </div>
+    <div class="tools">
+      <select id="docs" aria-label="选择正文或补充材料"></select>
+      <div class="group">
+        <button class="icon" id="prev" data-icon="left" aria-label="上一页"></button>
+        <input id="page" type="number" min="1" aria-label="跳转页码" value="1">
+        <span id="total"></span>
+        <button class="icon" id="next" data-icon="right" aria-label="下一页"></button>
+      </div>
+      <div class="group">
+        <button class="icon" id="minus" data-icon="minus" aria-label="缩小"></button>
+        <button id="percent" class="quiet" title="适应页宽">100%</button>
+        <button class="icon" id="plus" data-icon="plus" aria-label="放大"></button>
+      </div>
+      <button class="icon" id="fit" data-icon="fit" aria-label="适应页宽"></button>
+      <button class="icon" id="find" data-icon="search" aria-label="搜索全文"></button>
+    </div>
+    <div class="search" id="search" hidden>
+      <input id="query" aria-label="搜索文档" placeholder="搜索正文与补充材料，回车查找">
+      <span id="nHits"></span>
+      <button class="icon" id="backHit" data-icon="up" aria-label="上一处"></button>
+      <button class="icon" id="nextHit" data-icon="down" aria-label="下一处"></button>
+      <button class="icon" id="closeSearch" data-icon="close" aria-label="关闭搜索"></button>
+    </div>
+    <div id="instruction" hidden></div>
+    <div class="viewport" id="view" tabindex="0">
+      <div id="sheet" hidden>
+        <img id="paper" alt="PDF 原页" draggable="false">
+        <div id="marks"></div>
+        <div id="selection" hidden></div>
+      </div>
+      <div class="no-paper" id="nopaper">正在读取论文…</div>
+    </div>
+    <div class="foot"><span id="position">未选择证据</span><span id="provenance"></span></div>
+  </section>
+  <section class="review" aria-label="证据核验">
+    <nav><button id="showCheck" class="active" data-icon="verify">证据核验</button>
+      <button id="showTrace" data-icon="history">运行轨迹 <span id="count">0</span></button>
+      <button id="restore" class="icon" data-icon="folder" aria-label="回读记录" title="回读导出的 JSON"></button></nav>
+    <div id="panel"></div>
+  </section>
+</main>
+<input type="file" id="file" accept="application/pdf,.pdf" hidden>
+<input type="file" id="json" accept=".json" hidden>
+<div role="status" id="toast" hidden></div>
+<div id="busy" hidden><div class="loader"></div><strong id="working">正在读取原文</strong></div>
+</body></html>

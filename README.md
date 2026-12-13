@@ -2,7 +2,23 @@
 
 **Check whether a scientific answer is supported by one experiment.**
 
-Python 3.11+ · Standard library only · Offline · [Apache-2.0](LICENSE) · [中文说明](#中文说明)
+Python 3.11+ · Standard-library core · Optional PDF workspace · [Apache-2.0](LICENSE) · [中文说明](#中文说明)
+
+## Local document workspace
+
+**本地工作台**　Windows 完整解压后双击 [启动工作台.cmd](启动工作台.cmd)。查看[三分钟演示与操作说明](docs/演示指南.md)及[开发实验记录](docs/实验记录-工作台.md)。
+
+To try the PDF workspace in an isolated Python environment, install the optional dependencies, fetch the example paper and supplement once, then start the local app. Skip the download to work only with your own files.
+
+```sh
+python -m pip install -r studio/requirements.txt
+python -m studio.samples
+python -m studio --open
+```
+
+The example opens with two human-reviewed rows. Importing a PDF instead uses a rule-based candidate extractor. Inspect the highlighted cells, correct fields, confirm the experiment binding and run the same validation core. Uploaded files stay in memory on this machine.
+
+## What the validator checks
 
 The same material can appear in several experiments. A model can cite a real measurement and a real condition yet attach the measurement to the wrong experiment. OmniAgent checks their relationship before accepting a structured answer.
 
@@ -15,7 +31,7 @@ In [Kutorglo et al., Table 4 and §2.5](https://pmc.ncbi.nlm.nih.gov/articles/PM
 
 Ask for the rate without an added sacrificial agent. The [correct submission](examples/real_conditions/correct.json) returns `COMPLETE` with **28**. The [mixed submission](examples/real_conditions/misjoined.json) cites the wrong row and returns `INCOMPLETE`. Changing the answer after selecting valid evidence produces `OUTPUT_MISMATCH`.
 
-The [source records](examples/real_conditions/sources/table4.json) were transcribed by hand. The mismatches are constructed tests. The host supplies the experiment assignments, the trusted task and the source snapshots. This release does not extract them from PDFs or measure how often live models make these mistakes.
+The [source records](examples/real_conditions/sources/table4.json) were transcribed by hand. The mismatches are constructed tests. The host supplies the experiment assignments, the trusted task and the source snapshots. The optional workspace can extract unconfirmed candidates from selected table layouts. No live model error rate was measured.
 
 ## Run in a minute
 
