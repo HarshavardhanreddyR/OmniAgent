@@ -49,14 +49,16 @@ function results(){
  const ids=subset();if(!ids.includes(current))current=ids[0]??0;
  const count=p.decisions.filter(unresolved).length;
  return `<div class="stick"><div class="bar"><b>共 ${p.items.length}　通过 ${p.items.length-count}　待复核 ${count}</b>${btn('export','导出核验报告')}${btn('share','分享')}</div>
- <div class="bar"><select id="filter" aria-label="筛选声明">${Object.entries({all:'全部',bad:'未解决',ref:'引用错误',value:'数值与单位',conflict:'同组冲突',missing:'缺失或待确认'}).map(([k,t])=>option(k,t+' '+p.decisions.filter(r=>allowed(r,k)).length,k===filter)).join('')}</select>${btn('prev','上一异常')}${btn('next','下一异常')}</div></div>
+ <div class="warn" id="breakdown">${h(breakdown(p.items,p.decisions,file))}</div><div class="bar"><select id="filter" aria-label="筛选声明">${Object.entries({all:'全部',bad:'未解决',ref:'引用错误',value:'数值与单位',conflict:'同组冲突',missing:'缺失或待确认'}).map(([k,t])=>option(k,t+' '+p.decisions.filter(r=>allowed(r,k)).length,k===filter)).join('')}</select>${btn('prev','上一异常')}${btn('next','下一异常')}</div></div>
  ${p.skips.length?`<details class="box"><summary>${p.skips.length} 个未自动核验的片段</summary>${p.skips.map((x,i)=>`<p>第 ${x.line} 行　${h(x.text)} ${btn('add:'+i,'补录')}</p>`).join('')}</details>`:''}
- ${ids.length?`<div class="split"><div class="panel"><h2>报告原文</h2><div id="list">${ids.map(i=>`<button class="row ${i===current?'active':''}" data-do="item:${i}"><b class="${tone(p.decisions[i])}">${i+1}　${status(p.decisions[i])}</b>第 ${p.items[i].line} 行　${h(p.items[i].text)}</button>`).join('')}</div></div>${proof()}</div>`:'<p>当前没有可显示的声明。可切换筛选或手动补录。</p>'}`
+ ${ids.length?`<div class="split"><div class="panel"><h2>报告原文</h2><div id="list">${ids.map(i=>`<button class="row ${i===current?'active':''}" data-do="item:${i}"><b class="${tone(p.decisions[i])}">${i+1}　${h(correction(p.items[i],p.decisions[i],i,p.changes)?.title??status(p.decisions[i]))}</b>原文第 ${p.items[i].line} 行　${h(p.items[i].text)}</button>`).join('')}</div></div>${proof()}</div>`:'<p>当前没有可显示的声明。可切换筛选或手动补录。</p>'}`
 }
 function proof(){
  const c=p.items[current],f=file(c.source),r=p.decisions[current],k=r.source??r.evidence_rows[0],row=f.rows[k];
+ const corrected=correction(c,r,current,p.changes);
  const diff=f.columns.map((_,i)=>i).filter(i=>row&&row[i]!==c.cells[i]&&[...f.rule.keys,f.rule.value,f.rule.unit].includes(i));
- return `<div class="panel" id="proof">${intro()}<h2 class="${tone(r)}">${status(r)}</h2><p>${h(r.reason)}</p>
+ return `<div class="panel" id="proof">${intro()}<h2 class="${tone(r)}">${h(corrected?.title??status(r))}</h2><p>${h(r.reason)}</p>
+ ${corrected?`<p>原报告未改写。这里核验的是人工修正后的声明。</p>${corrected.revised?`<label>建议修订句<textarea id="revision" readonly rows="2">${h(corrected.revised)}</textarea></label>${btn('copy','复制修订句')}<small id="copied" role="status"></small>`:''}`:''}
  <label>来源文件与工作表<select id="bind">${files(c.source)}</select></label>
  ${r.evidence_rows.map(j=>`<h3>R${j+1} · 原始第 ${f.lines[j]} 行</h3>${table(f.columns,[f.rows[j]],j===k?diff:[]) }`).join('')}
  <details><summary>查看原表与摘录</summary>${table(['引用','原行',...f.columns],f.rows.map((r,i)=>['R'+(i+1),f.lines[i],...r]))}
@@ -89,6 +91,14 @@ python examples/report_gate.py
 oa-mcp --config connectors/host-policy.json
 oa-rest --config connectors/host-policy.json --port 8787</pre><p>后两项为不同的常驻进程，请分别运行。</p>
  <a href="/inspector">查看草稿通过、最终错引的实际轨迹</a>`)}
+ ${panel(`<h2>接入方式与验证范围</h2>${[
+ ['本地可运行','Python SDK、CLI、MCP stdio 六工具和 REST 六路由已用本地客户端实测。'],
+ ['线上已验证','GitHub Actions 已复现 README 错引定位与修正建议。'],
+ ['框架样例','Deep Agents、LangGraph 使用脚本响应跑通。OpenAI Agents、CrewAI、AutoGen、AG2、LlamaIndex、LangChain 实测离线工具调用。'],
+ ['插件样例','Dify 插件已验证加载和工具调用，未部署托管平台。'],
+ ['客户端配置','Codex、Claude、Cursor、VS Code 等提供配置。n8n 和其他低代码平台提供导入路径，尚未逐端连接。'],
+ ['消息与办公','飞书、企业微信和钉钉仅生成消息内容。Excel 和 WPS 通过文件导入。']
+ ].map(([k,v])=>`<p><b>${k}</b>　${v}</p>`).join('')}`)}
  <div class="cards">${[['Python SDK','docs/report-sdk.md'],['接入 Deep Agents 和 LangGraph','docs/host-integration.md'],['MCP、REST、CI、Dify 与其他框架','docs/connectors.md'],['CLI 与工作流示例','connectors/README.md'],['批量接口','docs/batch-api.md'],['数据与能力边界','docs/studio-guide.md']].map(([t,url])=>panel(`<a href="${root+url}" target="_blank" rel="noreferrer">${t} ↗</a>`)).join('')}</div>`
 }
 function render(){
@@ -187,6 +197,8 @@ async function perform(k,arg){
  case 'next':case 'prev':{
   const ids=p.decisions.map((_,i)=>i).filter(i=>unresolved(p.decisions[i]));if(!ids.length)throw Error('没有未解决的声明。');filter='bad';
   current=k==='next'?ids.find(i=>i>current)??ids[0]:ids.slice().reverse().find(i=>i<current)??ids.at(-1);break}
+ case 'copy':{
+  const x=el('revision');try{await navigator.clipboard.writeText(x.value);el('copied').textContent=' 已复制'}catch{el('view').inert=false;x.select();el('copied').textContent=' 已选中，请手动复制'}return false}
  case 'fix':case 'edit':case 'bind':{
   const old=copy(c);
   if(k==='fix'){c.ref='R'+(r.suggestion+1)}
@@ -196,7 +208,7 @@ async function perform(k,arg){
    if(!c.cells.some(Boolean)){const a=await api('extract',{source:next,text:c.text,rule:next.rule});if(a.candidates.length===1)c.cells=a.candidates[0].cells}
   }
   c.explicit=!!(c.explicit||c.ref);c.confirmed=k!=='bind';
-  p.changes.push({time:now(),action:k,before:old,after:copy(c),previous:status(r)});filter='all';await evaluate();break}
+  p.changes.push({time:now(),action:k,index:current,before:old,after:copy(c),previous:status(r)});filter='all';await evaluate();break}
  case 'link':{
   const doc=file(el('linked').value),idx=Number(el('linkRow').value)-1;
   const line=doc.rows.length?doc.rows[idx]:doc.text.split('\n')[idx];

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 readme = "README.md"
 name = "omniagent-evidence"
-version = "0.6.0"
+version = "0.6.1"
 description = "Check a complete structured report against a host-owned source and expected records"
 requires-python = ">=3.11"
 license = "Apache-2.0"

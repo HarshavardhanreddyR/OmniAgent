@@ -1,6 +1,6 @@
-# 0.6.0 工作台操作与数据范围
+# 0.6.1 工作台操作与数据范围
 
-[在线构造样例](https://longevitywxz.github.io/OmniAgent/) 没有上传接口。它只重放固定例子。处理个人文件请从 [源码](../README.zh-CN.md) 启动本机工作台，按浏览器实际打开的端口访问。确认首页页脚和 `/api/ready` 均为 0.6.0。
+[在线构造样例](https://longevitywxz.github.io/OmniAgent/) 没有上传接口。它只重放固定例子。处理个人文件请从 [源码](../README.zh-CN.md) 启动本机工作台，按浏览器实际打开的端口访问。确认首页页脚和 `/api/ready` 均为 0.6.1。
 
 ## 从 Excel 到可交付报告
 

@@ -8,5 +8,5 @@ nav.querySelector('button').onclick=e=>e.target.setAttribute('aria-expanded',nav
 nav.onclick=e=>{if(e.target.closest('a')){nav.classList.remove('show');nav.querySelector('button').setAttribute('aria-expanded','false')}};
 function route(){for(const a of nav.querySelectorAll('nav a'))a.classList.toggle('current',location.href===a.href)}
 route();addEventListener('hashchange',route);
-fetch('/api/ready').then(r=>r.json()).then(d=>{if(d.version!=='0.6.0'){const alert=document.createElement('div');alert.className='oaMismatch';alert.textContent='当前服务为 '+d.version+'，页面需要 0.6.0。请用最新版启动工作台.cmd 重新进入。';nav.after(alert)}}).catch(()=>{});
+fetch('/api/ready').then(r=>r.json()).then(d=>{if(d.version!=='0.6.1'){const alert=document.createElement('div');alert.className='oaMismatch';alert.textContent='当前服务为 '+d.version+'，页面需要 0.6.1。请用最新版启动工作台.cmd 重新进入。';nav.after(alert)}}).catch(()=>{});
 })();
