@@ -11,6 +11,8 @@ from urllib.parse import parse_qs, unquote, urlsplit
 import webbrowser
 
 from . import scenarios
+from omniagent import __version__, claims
+from omniagent.intake import read_file
 from .pdf import MAX_BYTES, locate, render
 from .review import Workspace, ROOT
 
@@ -63,17 +65,17 @@ class Handler(BaseHTTPRequestHandler):
         path=url.path
         args={k:v[0] for k,v in parse_qs(url.query).items()}
         post=self.command=='POST'
-        if not post and path in ('/','/inspector','/inspect.css','/inspect.js','/traces.jsonl','/studio','/batch','/inspector.png','/home.css','/batch.css','/batch.js','/transfer.js','/paper','/tables.js','/tables.css','/capture.js','/app.js','/style.css','/mark.svg'):
-            pages = {'/':'tables.html' if 'table' in args else 'home.html',
+        if not post and path in ('/workspace','/work.js','/shell.css','/shell.js','/home.js','/templates.json','/notebook.js','/work.css','/','/inspector','/inspect.css','/inspect.js','/traces.jsonl','/studio','/batch','/inspector.png','/home.css','/batch.css','/batch.js','/transfer.js','/paper','/tables.js','/tables.css','/capture.js','/app.js','/style.css','/mark.svg'):
+            pages = {'/workspace':'work.html','/':'tables.html' if 'table' in args else 'home.html',
                      '/inspector':'inspect.html','/studio':'tables.html','/batch':'batch.html','/paper':'index.html'}
             item=STATIC/pages.get(path,path[1:])
             if path=='/inspector.png':
                 return self.send(item.read_bytes(),'image/png')
-            return self.send(item.read_bytes(),{'.jsonl':'application/x-ndjson','.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'}[item.suffix]+'; charset=utf-8')
+            return self.send(item.read_bytes(),{'.json':'application/json','.jsonl':'application/x-ndjson','.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'}[item.suffix]+'; charset=utf-8')
         if not post and path=='/api/catalog':
             return self.send(list(scenarios.CASES.values()))
         if path=='/api/ready':
-            return self.send(dict(ok=True,demo=(self.server.data/'kutorglo.pdf').is_file(),version='0.5.0',
+            return self.send(dict(ok=True,demo=(self.server.data/'kutorglo.pdf').is_file(),version=__version__,
                                   app='OmniAgent Studio', instance=sha256(str(ROOT.resolve()).encode()).hexdigest()[:16]))
         if post and self.headers.get('X-Workspace')!='local':
             return self.send({'error':'请从工作台操作。'},code=403)
@@ -82,6 +84,18 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError('文件超过 32 MB。')
         raw=self.rfile.read(size) if post else b''
         name=unquote(self.headers.get('X-Pdf-Name','document.pdf'))[:160]
+        if post and path=='/api/intake':
+            return self.send(read_file(raw, name))
+        if post and path in ('/api/extract','/api/review','/api/suggest'):
+            data = json.loads(raw)
+            src = data['source']
+            if path=='/api/suggest':
+                return self.send(claims.suggest(src))
+            if path=='/api/review':
+                return self.send(claims.review(src, data['rule'], data['candidates']))
+            if data.get('engine') in ('ollama','vllm'):
+                return self.send(claims.local_candidates(src, data['text'], data['rule'],data['engine'],data['model']))
+            return self.send(claims.extract_claims(src, data['text'], data.get('rule')))
         if post and path.startswith('/api/table/'):
             return self.send(scenarios.handle(path[11:],args,raw,name,SESSIONS))
         if post and path=='/api/demo':
@@ -95,6 +109,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(remember(work))
         if post and path=='/api/upload':
             return self.send(remember(Workspace(raw,name)))
+        if path not in {'/api/si','/api/page','/api/export','/api/search','/api/snippet','/api/confirm','/api/check','/api/restore'}:
+            return self.send({'error':'没有这个页面，请从工作台重新进入。'},code=404)
         work=SESSIONS.get(args.get('id'))
         if not work:
             return self.send({'error':'请先导入论文，或重新打开示例。'},code=404)

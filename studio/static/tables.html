@@ -5,7 +5,7 @@
 <title>OmniAgent · 跨领域核验工作台</title>
 <link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/tables.css">
 <script defer src="/tables.js"></script>
-</head>
+<link rel="stylesheet" href="/shell.css"><script defer src="/shell.js"></script></head>
 <body>
 <header>
   <a class="brand" href="/"><img src="/mark.svg" alt="">OmniAgent</a><h1>单条核验</h1>
@@ -35,11 +35,11 @@
  <section class="review">
   <nav><button class="active" id="show">证据核验</button><button id="history">运行轨迹 <span id="count">0</span></button></nav>
   <div id="form">
-   <div id="modes"><button data-mode="same">使用本行</button><button data-mode="mixed">更换引用</button><button data-mode="gap">缺项补查</button></div>
+   <div id="modes"><button data-mode="same">使用本行</button><button data-mode="mixed">更换引用</button><button data-mode="gap" class="devOnly">缺项补查</button><button id="findGap">查找缺失证据</button></div>
    <div class="mapping"><label>要核对的记录<select id="target"></select></label>
      <label>实际引用的行<select id="evidence"></select></label></div>
    <div id="compare"></div>
-   <div id="gap" class="mapping" hidden><label>暂时隐藏<select id="hiddenCol"></select></label><label>允许补查<select id="budget"><option value="0">0 次</option><option value="1">1 次</option></select></label></div>
+   <div id="gap" class="mapping devOnly" hidden><label>暂时隐藏<select id="hiddenCol"></select></label><label>允许补查<select id="budget"><option value="0">0 次</option><option value="1">1 次</option></select></label></div>
    <label class="answer">要核对的答案<span><input id="claim" maxlength="4096" spellcheck="false"><b id="suffix"></b></span></label>
    <div id="report" aria-live="polite"></div>
    <button id="run" class="primary full" disabled>运行核验</button>

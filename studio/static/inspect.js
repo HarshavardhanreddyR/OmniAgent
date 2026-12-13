@@ -37,10 +37,15 @@ function render(){
  }).join('');
  q('section').innerHTML=`<small>${family(r)} · ${esc(r.id)}</small><h2>${name(r)}</h2>
  <div class="flow">${flow.map(t=>`<div>${t[0]}<b>${t[1]}</b><code>${esc(t[2])}</code></div>`).join('')}</div>
- <div class="notice ${pass?'ok':''}">${esc(why)}</div>
- <h3>逐项对照 · 按提交顺序</h3><div class="scroll"><table><thead><tr><th>序号</th><th>提交条件</th><th>草稿引用</th><th>最终引用</th><th>引用行条件</th></tr></thead><tbody>${view}</tbody></table></div>
+ <pre id="phase" hidden></pre><div class="notice ${pass?'ok':''}">${esc(why)}</div>
+ <h3>逐项对照 · 按提交顺序</h3><small>点击上方节点查看输入与输出。窄屏可左右滑动表格查看完整条件。</small><div class="scroll"><table><thead><tr><th>序号</th><th>提交条件</th><th>草稿引用</th><th>最终引用</th><th>引用行条件</th></tr></thead><tbody>${view}</tbody></table></div>
  <h3>原始证据</h3>${grid(r.source)}
  <details><summary>查看两次提交与完整判定</summary><pre>${esc(JSON.stringify(r,null,2))}</pre></details>`;
+ for(const [i,node] of [...document.querySelectorAll('.flow>div')].entries()){
+  node.tabIndex=0;node.setAttribute('role','button');
+  node.onclick=()=>{q('#phase').hidden=false;q('#phase').textContent=JSON.stringify({input:[r.draft,r.submitted,r.final.output][i],output:[r.prior,r.final,r.retry||r.final.status][i],evidence:r.source,decision:flow[i][1]},null,2)};
+  node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();node.click()}}
+ }
  const active=q('aside .active');
  q('aside').scrollTop=active.offsetTop-q('aside').firstElementChild.offsetTop;
  q('#export').disabled=false
@@ -57,3 +62,24 @@ fetch('/traces.jsonl').then(r=>r.text()).then(t=>{
  q('#scope').textContent=`Deep Agents × LangGraph　/　${rows.length} 份构造报告 · 真实框架执行，模型按脚本返回。这里只回放本地判定。`;
  render()
 }).catch(()=>{q('#scope').textContent='轨迹读取失败，请检查工作台文件是否齐全。'})
+
+q('#sampleTrace').onclick=()=>{
+ const a=document.createElement('a');a.download='steps.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({steps:[{name:'核验草稿',input:'v1 R2',output:'待修正',evidence:'R2 v2',decision:'REVIEW'},{name:'最终提交',input:'v1 R1',output:'写入',evidence:'R1 v1',decision:'MATCH'}]},null,2)]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+q('#own').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ q('#nodes').replaceChildren();q('#node').textContent='';
+ try{
+  if(file.size>8*1024**2)throw Error();
+  const t=await file.text(),obj=/jsonl$/i.test(file.name)?t.trim().split(/\r?\n/).map(x=>JSON.parse(x)):JSON.parse(t);
+  const steps=(Array.isArray(obj)?obj:[obj]).flatMap(x=>x.steps||(
+    x.submitted&&x.final?[{name:'工具检查',input:x.draft,output:x.prior,evidence:x.source,decision:x.prior?.code},{name:'宿主复核',input:x.submitted,output:x.final,evidence:x.source,decision:x.final.code}]:[x]));
+  if(!steps.length||steps.length>2000||steps.some(x=>!x||typeof x!=='object'||(!x.name&&!x.input&&!x.output)))throw Error();
+  for(const [i,x] of steps.entries()){
+   const b=document.createElement('button');b.textContent=(i+1)+' · '+(x.name||'步骤');
+   b.onclick=()=>q('#node').textContent='导入的自述轨迹\n'+JSON.stringify(x,null,2);q('#nodes').append(b)
+  }
+  q('#nodes button').click()
+ }catch{q('#node').textContent='无法读取，请用示例格式。最多 8 MiB、2,000 步。'}
+};

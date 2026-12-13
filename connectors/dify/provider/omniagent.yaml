@@ -1,0 +1,23 @@
+identity:
+  author: omniagent
+  name: omniagent_evidence
+  label:
+    en_US: OmniAgent Evidence
+    zh_Hans: OmniAgent 证据核验
+  description:
+    en_US: Verify complete reports against a host-owned policy
+    zh_Hans: 按宿主配置核验整份报告
+  icon: icon.svg
+  tags: [utilities]
+credentials_for_provider:
+  policy_json:
+    type: text-input
+    required: true
+    label:
+      en_US: Host policy JSON
+      zh_Hans: 管理员配置的宿主策略JSON
+tools:
+  - tools/verify.yaml
+extra:
+  python:
+    source: provider/omniagent.py

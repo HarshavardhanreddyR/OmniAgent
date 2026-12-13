@@ -1,0 +1,2 @@
+# Separate environment recommended; actual smoke status is in delivery notes.
+crewai==1.15.52

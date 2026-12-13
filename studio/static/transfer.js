@@ -42,14 +42,27 @@ $('project').onchange=async()=>{
   const f=$('project').files[0];if(!f)return;
   if(f.size>6*1048576)throw Error('工作区文件过大。');
   const w=JSON.parse(await f.text());
+  await reopen(w)
+ }catch(e){problem(e)}
+};
+async function reopen(w){
   if(w.schema!=='oa-workspace-1')throw Error('请选择批量核验工作区。单条核验记录请先打开对应原表再回读。');
   const tables=await Promise.all([unpack(w.source),unpack(w.answers)]);
   [source,answers]=tables;configure();setMapping(w.mapping);
   $('filter').value=w.filter;if(!$('filter').value)$('filter').value='all';
   $('search').value=String(w.query||'');
   await run(w.overrides,'已读取工作区副本并重新核验。摘要用于检测变化，请自行确认来源和规则。')
- }catch(e){problem(e)}
-};
+}
+const recentKey='omniagent-batch-06';
+function saveRecent(){
+ try{
+  localStorage.setItem(recentKey,JSON.stringify({schema:'oa-workspace-1',source:pack(source),answers:pack(answers),mapping:mapping(),overrides,filter:$('filter').value,query:$('search').value}));
+  $('last').hidden=false;$('batchSaved').textContent='已保存上次双表核验 · '+new Date().toLocaleString()
+ }catch{$('batchSaved').textContent='本地容量不足，请手动保存工作区。'}
+}
+$('last').hidden=!localStorage.getItem(recentKey);
+action('last',()=>reopen(JSON.parse(localStorage.getItem(recentKey))));
+action('forget',()=>{localStorage.removeItem(recentKey);$('last').hidden=true;$('batchSaved').textContent='已清除。下次核验将保存新的副本。'});
 function ruleText(){
  const task=outcome.task;
  const desc=pair=>source.columns[pair[0]]+' ↔ '+answers.columns[pair[1]];

@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工作台 · OmniAgent</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/work.css">
+<script defer src="/shell.js"></script><script defer src="/notebook.js"></script><script defer src="/work.js"></script></head>
+<body><div class="frame"><aside id="rail"><button class="primary" id="new">＋ 新建项目</button>
+<a href="#dashboard">我的项目</a><a href="#check">报告核验</a><a href="/batch">双表对照</a><a href="/studio">单条核验</a><a href="/paper">原文核验</a>
+<hr><a href="#library">证据库</a><a href="#issues">异常中心 <b id="badge"></b></a><a href="#reports">核验报告</a><a href="#templates">模板中心</a>
+<hr><a href="/inspector">Agent 轨迹</a><a href="#integrate">集成与开发</a><a href="#settings">设置</a><a href="#help">帮助中心</a></aside>
+<main><div class="bar"><input aria-label="项目名称" maxlength="80" id="title"><small id="save"></small><span id="busy" role="status"></span></div>
+<div role="alert" id="problem" hidden></div>
+<div id="view"></div></main></div></body></html>

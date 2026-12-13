@@ -1,0 +1,26 @@
+identity:
+  name: verify_report
+  author: omniagent
+  label:
+    en_US: Verify report
+    zh_Hans: 核验整份报告
+description:
+  human:
+    en_US: Check JSON records against the administrator's immutable policy
+    zh_Hans: 按管理员策略核验JSON报告
+  llm: Verify final records. Source and expected scope cannot be changed by this tool.
+parameters:
+  - name: records_json
+    type: string
+    required: true
+    label:
+      en_US: Report JSON array
+      zh_Hans: 报告JSON数组
+    human_description:
+      en_US: Records including all host fields and explicit references
+      zh_Hans: 包含宿主全部字段及显式引用的报告项
+    llm_description: JSON array of complete report records
+    form: llm
+extra:
+  python:
+    source: tools/verify.py

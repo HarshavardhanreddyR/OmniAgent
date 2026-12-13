@@ -1,0 +1,41 @@
+name: OmniAgent Evidence Check
+description: Check structured README benchmark claims against a source table
+inputs:
+  source:
+    description: Source CSV/TSV/Markdown path
+    required: true
+  claims:
+    description: README or other structured claim table path
+    default: README.md
+  keys:
+    description: Comma-separated source:claim key names
+    required: true
+  value:
+    description: Source:claim value names
+    required: true
+  citation:
+    description: Explicit claim reference column
+    default: ref
+  unit:
+    description: Optional source:claim unit names
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - shell: bash
+      env:
+        OMNI_SOURCE: ${{ inputs.source }}
+        OMNI_CLAIMS: ${{ inputs.claims }}
+        OMNI_KEYS: ${{ inputs.keys }}
+        OMNI_VALUE: ${{ inputs.value }}
+        OMNI_CITATION: ${{ inputs.citation }}
+        OMNI_UNIT: ${{ inputs.unit }}
+        OMNI_SDK: ${{ github.action_path }}
+      run: |
+        export PYTHONPATH="$OMNI_SDK${PYTHONPATH:+:$PYTHONPATH}"
+        unit_args=()
+        if [ -n "$OMNI_UNIT" ]; then unit_args=(--unit "$OMNI_UNIT"); fi
+        python -B -m omniagent.bridge_cli check --source "$OMNI_SOURCE" --claims "$OMNI_CLAIMS" --keys "$OMNI_KEYS" --value "$OMNI_VALUE" --citation "$OMNI_CITATION" --format github "${unit_args[@]}"

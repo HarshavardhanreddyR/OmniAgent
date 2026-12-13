@@ -12,6 +12,16 @@ async function request(path,body,name=''){
  const data=await r.json();if(!r.ok)throw Error(data.error);return data
 }
 async function upload(file){
+ if(file&&!/\.(csv|tsv)$/i.test(file.name)){
+  const response=await fetch('/api/intake',{method:'POST',headers:{'X-Workspace':'local','X-Pdf-Name':encodeURIComponent(file.name)},body:file});
+  const parsed=await response.json();if(!response.ok)throw Error(parsed.error);
+  const sheets=parsed.filter(f=>f.rows.length);
+  if(!sheets.length)throw Error('未识别表格。纯文本请使用报告核验。');
+  const selected=sheets.length===1?0:Number(prompt('选择表序号\n'+sheets.map((f,i)=>(i+1)+' '+f.sheet).join('\n'),'1'))-1;
+  const t=sheets[selected];if(!t)throw Error('没有选择有效的表。');
+  const csv=[t.columns,...t.rows].map(row=>row.map(x=>'"'+x.replaceAll('"','""')+'"').join(',')).join('\r\n');
+  file=new File([csv],file.name+' · '+t.sheet+' · '+t.sha.slice(0,10)+'.csv');
+ }
  if(!file||file.size>1048576)throw Error('请选择 1 MiB 以内的表格。');
  const data=await request('upload',file,file.name);
  if(data.columns.length<2)throw Error('至少需要一列条件和一列答案。');
@@ -22,11 +32,19 @@ async function upload(file){
 function invalidate(){
  epoch++;outcome=null;overrides={};changes=[];$('results').hidden=true;$('save').disabled=true;$('err').hidden=true
 }
-const norm=s=>s.trim().toLowerCase();
+const synonyms=[['模型名称','模型','model','model_name'],['版本','版本号','release','version'],['数据集','评测集','dataset','split'],['准确率','accuracy','acc'],['unit','单位','units'],['金额','amount'],['环境','environment'],['地区','region'],['期间','period'],['货币','币种','currency'],['构建','build'],['延迟','latency']];
+const norm=s=>{const v=s.trim().toLowerCase();return synonyms.find(row=>row.includes(v))?.[0]||v};
+function likely(i,cols,cite){
+ const found=cols.map((x,j)=>x===norm(source.columns[i])?j:-1).filter(j=>j>=0&&j!==cite);
+ if(found.length)return found.length===1?found[0]:-1;
+ const samples=new Set(source.rows.slice(0,100).map(r=>r[i]).filter(Boolean));
+ const matches=cols.map((_,j)=>{const values=answers.rows.slice(0,100).map(r=>r[j]).filter(Boolean);return j!==cite&&new Set(values).size>=2&&values.every(x=>samples.has(x))?j:-1}).filter(j=>j>=0);
+ return matches.length===1?matches[0]:-1
+}
 function configure(){
  invalidate();
- $('sname').textContent=source?source.name+' · '+source.rows.length+' 行':'选择 CSV 或 TSV';
- $('cname').textContent=answers?answers.name+' · '+answers.rows.length+' 行':'选择 CSV 或 TSV';
+ $('sname').textContent=source?source.name+' · '+source.rows.length+' 行':'选择原表或工作簿';
+ $('cname').textContent=answers?answers.name+' · '+answers.rows.length+' 行':'选择原表或工作簿';
  $('schema').hidden=!source||!answers;if($('schema').hidden)return;
  $('rules').open=true;
  const cols=answers.columns.map(norm);
@@ -36,9 +54,9 @@ function configure(){
  $('citation').value=cite<0?'':cite;
  $('mapping').innerHTML='<div class="maprow"><b>原表字段</b><b>用途</b><b>答案表字段</b></div>'+source.columns.map((c,i)=>`<div class="maprow"><span>${esc(c)}<small>　${esc(source.rows[0][i].slice(0,26))}</small></span><select id="role${i}" aria-label="${esc(c)}的用途"><option value="key">必要条件</option><option value="value">核验值</option><option value="unit">单位</option><option value="ignore">忽略</option></select><select id="col${i}" aria-label="${esc(c)}对应列">${choices}</select></div>`).join('');
  source.columns.forEach((c,i)=>{
-  let n=norm(c),j=cols.indexOf(n);
+  let n=norm(c),j=likely(i,cols,cite);
   $('col'+i).value=j<0||j===cite?'':j;
-  $('role'+i).value=/^(unit|单位|units)$/.test(n)?'unit':/^(值|数值|准确率|value|accuracy|score|结果|result|分数|金额|原文值|p95|p99|延迟)$/.test(n)?'value':/^(备注|remark|notes?|created_at|operator|file_path)$/.test(n)?'ignore':'key'
+  $('role'+i).value=/^(unit|单位|units|货币)$/.test(n)?'unit':/^(值|数值|准确率|value|accuracy|score|结果|result|分数|金额|原文值|p95|p99|延迟)$/.test(n)?'value':/^(备注|remark|notes?|created_at|operator|file_path)$/.test(n)?'ignore':'key'
  });
  updateRules();$('filter').value='all';$('search').value=''
 }
@@ -47,7 +65,7 @@ function updateRules(){
  const used=new Set([$('citation').value]),ignore=[];
  source.columns.forEach((c,i)=>{
   const drop=$('role'+i).value==='ignore';$('col'+i).disabled=drop;
-  if(drop)ignore.push(c);else used.add($('col'+i).value)
+  if(drop)ignore.push(c+(new Set(source.rows.map(r=>r[i])).size>1?'（多个取值，忽略可能合并不同条件）':''));else used.add($('col'+i).value)
  });
  $('omissions').textContent='不参与核验的原表列　'+(ignore.join('、')||'无')+'　 /　答案表列　'+(answers.columns.filter((_,i)=>!used.has(String(i))).join('、')||'无')
 }
@@ -110,7 +128,7 @@ function evidence(r){
  return r.evidence_rows.map(i=>rowName(i)+' '+outcome.evidence[i].map(c=>source.columns[c.col]+'='+c.raw).join(' · ')).join('\n')
 }
 function show(){
- const f=$('filter').value,q=norm($('search').value);
+ const f=$('filter').value,q=$('search').value.trim().toLowerCase();
  visible=outcome.rows.filter(r=>(f==='all'||f===category(r)||f==='bad'&&r.status!=='COMPLETE')&&norm(describe(r)+' '+r.reason).includes(q));
  if(start>=visible.length)start=0;
  $('shown').textContent='当前 '+visible.length+' 条';
@@ -126,7 +144,7 @@ async function run(next=overrides,note=''){
  const result=await execute(next);
  const countBefore=Object.keys(next).length?(outcome?originalPass:(await execute({})).rows.filter(r=>r.status==='COMPLETE').length):null;
  if(token!==epoch)return;
- outcome=result;overrides=next;if(note)changes.push(note);
+ outcome=result;overrides=next;if(note)changes.push(note);saveRecent();
  const n=result.rows.filter(r=>r.status==='COMPLETE').length;
  originalPass=countBefore??n;
  const auto=autoMode(),edited=Object.keys(next).length;

@@ -1,0 +1,12 @@
+<evaluation>
+  <qa_pair><question>Compare the bundled source with the README benchmark, then explain its mismatch. Which code blocks the cited v2 evidence for the v1 answer?</question><answer>CITATION_KEY_MISMATCH</answer></qa_pair>
+  <qa_pair><question>Search the bundled source for Model A v1 accuracy 91, then compare the README's wrong reference. What zero-based source row supports the existing answer?</question><answer>0</answer></qa_pair>
+  <qa_pair><question>Verify a correct single claim and then verify the same final report with reference R2 under the bundled host policy. Is the final report allowed?</question><answer>false</answer></qa_pair>
+  <qa_pair><question>Compare the bundled README and source, then export the audit as CSV. What physical README line contains the rejected benchmark?</question><answer>7</answer></qa_pair>
+  <qa_pair><question>Verify an empty final report under the bundled host policy and explain why searching for a correct individual claim cannot fill it. What report code is returned?</question><answer>MISSING_ITEM</answer></qa_pair>
+  <qa_pair><question>Verify a correct claim and export its audit as JSON. Under the bundled host policy, what report code follows duplicating that expected item?</question><answer>DUPLICATE_ITEM</answer></qa_pair>
+  <qa_pair><question>Find exact evidence for Model A v1 accuracy 92 and explain the result. Is there a valid supporting suggestion?</question><answer>null</answer></qa_pair>
+  <qa_pair><question>Compare a claim with an empty explicit reference against the bundled source and export its explanation. What lookup code describes the independently supporting group?</question><answer>MATCH</answer></qa_pair>
+  <qa_pair><question>Verify a final report with a blank reference, then search for its otherwise exact keys and value. Does the valid search silently authorize the blank-reference report?</question><answer>false</answer></qa_pair>
+  <qa_pair><question>Compare a table containing duplicate same-key source values 91 and 92, then explain and export the result. Which conflict code must remain?</question><answer>GROUP_CONFLICT</answer></qa_pair>
+</evaluation>

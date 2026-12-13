@@ -37,7 +37,7 @@ class ReportVerifier(unittest.TestCase):
     def test_public_version_and_compatibility_exports(self):
         from studio.tables import Table as OldTable
         from studio.batch import audit as old_audit
-        self.assertEqual(__version__, '0.5.0')
+        self.assertEqual(__version__, '0.6.0')
         self.assertIs(Table, OldTable)
         self.assertIs(audit, old_audit)
 

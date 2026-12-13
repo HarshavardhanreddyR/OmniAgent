@@ -1,0 +1,1 @@
+{"servers":{"omniagent":{"type":"stdio","command":"python","args":["-B","-m","omniagent.bridge_mcp","--config","/ABS/PATH/connectors/host-policy.json"]}}}

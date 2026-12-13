@@ -105,7 +105,7 @@ async function verify(){
  r.summary=heading;r.explanation=explain;
  historyLog.unshift(r);historyLog.length=Math.min(historyLog.length,30);
  $('count').textContent=historyLog.length;$('export').disabled=false;
- $('report').innerHTML=`<div class="verdict ${r.status==='COMPLETE'?'':r.status==='INCOMPLETE'?'warn':'error'}"><div class="between"><h3>${esc(heading)}</h3><span class="tag">${r.status}</span></div><p>${esc(explain)}　补查 ${r.calls} 次</p></div>`;
+ $('report').innerHTML=`<div class="verdict ${r.status==='COMPLETE'?'':r.status==='INCOMPLETE'?'warn':'error'}"><div class="between"><h3>${esc(heading)}</h3><details><summary>技术详情</summary>${r.status}</details></div><p>${esc(explain)}　补查 ${r.calls} 次</p></div>`;
  if(fix){
    const btn=document.createElement('button');btn.id='repair';btn.textContent=`改用目标行 R${config.target+1} 重新核验`;
    btn.onclick=()=>{mode='same';$('evidence').value=config.target;compare(true);verify().catch(alertUser)};
@@ -157,6 +157,7 @@ $('evidence').onchange=()=>{mode=num('target')===num('evidence')?'same':'mixed';
 $('grid').onclick=e=>{if(e.target.dataset.row!==undefined){$('target').value=e.target.dataset.row;selectMode(mode);historyTab(false)}};
 $('prev').onclick=()=>{offset-=30;grid()};$('next').onclick=()=>{offset+=30;grid()};
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>selectMode(b.dataset.mode));
+$('findGap').onclick=()=>{selectMode('gap');$('budget').value=1;verify().catch(alertUser)};
 $('run').onclick=()=>verify().catch(alertUser);
 $('lookup').oninput=()=>{offset=0;grid()};
 $('restore').onclick=()=>{$('record').value='';$('record').click()};

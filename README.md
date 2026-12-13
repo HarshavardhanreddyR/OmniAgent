@@ -1,185 +1,114 @@
-<h1 align="center">OmniAgent Studio</h1>
+# OmniAgent · Evidence Verification for AI Agents
 
-<p align="center"><strong>核对 AI 答案和原始记录，找出引用错的对象、版本与条件</strong></p>
+**Catch wrong citations before your AI agent ships a report.**
 
-<p align="center">
-  <a href="#quick-start"><img alt="本地体验 · 快速启动" src="https://img.shields.io/badge/本地体验-快速启动-176ddd?style=for-the-badge"></a>
-  <a href="docs/workflows.md"><img alt="两张表 · 批量核验" src="https://img.shields.io/badge/两张表-批量核验-6554d9?style=for-the-badge"></a>
-  <a href="docs/演示指南.md"><img alt="PDF · 原文摘录" src="https://img.shields.io/badge/PDF-原文摘录-087f75?style=for-the-badge"></a>
-  <a href="docs/scenarios.md"><img alt="示例 · 27 项" src="https://img.shields.io/badge/示例-27_项-b96912?style=for-the-badge"></a>
-  <a href="LICENSE"><img alt="Code Apache 2.0" src="https://img.shields.io/badge/Code-Apache_2.0-7341bb?style=for-the-badge"></a>
-</p>
+[Live demo](https://longevitywxz.github.io/OmniAgent/) · [Quick start](#quick-start) · [Documentation](docs/studio-guide.md) · [Examples](studio/static/templates.json) · [Python SDK](docs/report-sdk.md) · [Integrations](docs/connectors.md) · [中文](README.zh-CN.md)
 
-[![两个版本的准确率都是 91%，怎样发现错误引用？](docs/cover.png)](#quick-start)
+[![Same accuracy, different version](docs/cover.png)](https://longevitywxz.github.io/OmniAgent/)
 
-[复现 91% 错引](docs/workflows.md#先试一次版本错引)　·　[核验自己的两张表](docs/workflows.md#原始记录和答案分别在两张表里)
+## Same number. Wrong evidence.
 
-**Model A v1 和 v2 在测试集上都是 91%。** 如果一份报告声称 v1 得到 91%，却引用 v2 的记录，只查数值就会漏掉这个错误。打开“找出错引”，检查版本差异，再换回支持原答案的记录。
+An agent reports **91% for Model A v1** and cites R2. Both rows have the same score. Which row supports the claim?
 
-- [开始使用](#quick-start) · [两张表自动匹配、筛选异常、恢复工作区](docs/workflows.md)
-- [27 个场景及数据来源](docs/scenarios.md) · [PDF 原文核验](docs/演示指南.md)
-- [安装独立 SDK](docs/report-sdk.md) · [接入 Deep Agents / LangGraph](docs/host-integration.md) · [可运行的提交示例](examples/report_gate.py)
-- [Python 批量接口](docs/batch-api.md) · [可运行示例](examples/batch_demo.py) · [科研核心](docs/API.md)
+| Source | Model | Version | Accuracy |
+|---|---|---|---:|
+| R1 | Model A | v1 | 91% |
+| R2 | Model A | v2 | 91% |
+
+```diff
+  Accuracy   91% = 91%
+- Cited      v2  [R2]
++ Required   v1  [R1]
+```
+
+[Try the correction](https://longevitywxz.github.io/OmniAgent/) on the sample page, or [download the standalone HTML](https://raw.githubusercontent.com/longevitywxz/OmniAgent/main/docs/index.html) and open it locally. The demo uses built-in records only. Studio handles your files on your machine.
+
+## Why OmniAgent?
+
+Check a claim against the right object, build, dataset and unit. Inspect the original row, compare conflicting evidence and keep a record of manual corrections. In an agent workflow, freeze the source and required items outside the model, then verify the **actual final report**. A draft can pass before its citation changes.
 
 ## Quick start
 
-Verify the evidence behind a claim. Match objects, versions and conditions before comparing a value. Studio 0.5.0 runs on your machine. The table tools require Python 3.11+ and the standard library.
+### For users
+
+Use Python 3.11+ in a virtual environment. Studio currently has a Chinese interface.
 
 ```sh
 git clone https://github.com/longevitywxz/OmniAgent.git
 cd OmniAgent
+python -m pip install ".[studio]"
 python -m studio --open
 ```
 
-Use **找出错引** for the version example or **批量核验** to check a table of claims against a separate source. Explicit references are checked before any replacement. A suggested correction needs your confirmation. Without a reference column, matching looks for supporting rows and cannot verify an original citation.
+Choose **导入文件**, select a source and paste a report. Review the proposed fields, then select **提取声明并核验**. Click any claim to inspect the evidence. Save the HTML report or export JSON. [Windows launcher](docs/启动说明.md) · [Local data and limits](docs/studio-guide.md).
 
-![Recorded interaction showing the wrong version, corrected source and both decisions](docs/replay.gif)
+### For developers
 
-## Embed the report verifier
-
-Install the library from this checkout. The wheel has no runtime dependencies and does not include Studio. The following example runs entirely locally.
-
-```sh
-python -m pip install .
-python examples/report_gate.py
-```
-
-Keep the source, required records and output channel under host control. Recheck the **actual final report** even if an agent already checked its draft.
+From the checkout, run `python -m pip install .` and `python examples/report_gate.py`. The core wheel works without Studio or API keys.
 
 ```python
 from omniagent import EvidenceVerifier, Table
 
-source = Table(b"api,build,p95,unit\ncart,v1,80,ms\ncart,v2,80,ms\n", "metrics.csv")
-verifier = EvidenceVerifier(source, keys=["api", "build"], value="p95", unit="unit",
-                            expected=[{"api": "cart", "build": "v1"}])
-result = verifier.verify([{"api":"cart", "build":"v1", "p95":"80", "unit":"ms", "ref":"R2"}])
-assert not result["allowed"] and result["output"] is None
-assert result["code"] == "CITATION_KEY_MISMATCH"
+source = Table(b"model,version,accuracy\nA,v1,91\nA,v2,91\n", "results.csv")
+gate = EvidenceVerifier(source, keys=["model", "version"], value="accuracy",
+                        unit=None, expected=[{"model": "A", "version": "v1"}])
+decision = gate.verify([{"model":"A","version":"v1","accuracy":"91","ref":"R2"}])
+assert decision["code"] == "CITATION_KEY_MISMATCH"
+assert decision["output"] is None
 ```
 
-[Connect a tool and a final check to Deep Agents and LangGraph](docs/host-integration.md). Studio's **轨迹复核** view replays 48 controlled reports. The framework executes real tool calls and routing with scripted chat responses. In these fixtures, using only the most recent tool verdict accepted two wrong submissions and rejected two valid ones. The strict reference join and the SDK both made zero decision errors. The exercise measures routing behavior, not natural model accuracy.
+Only send the returned output after `allowed` is true. Keep the publishing channel under host control. [Final-report example](examples/report_gate.py) · [MCP, REST and CI](docs/connectors.md).
 
-## Use the batch checker in Python
+## Use cases and features
 
-```python
-from omniagent import Table, audit
+| Task | Workflow |
+|---|---|
+| Model evaluations and software latency | Match versions, datasets, environments and metrics in [six guided cases](studio/static/templates.json) |
+| AI analysis and finance reports | Read workbook sheets and text, edit candidate claims, compare project versions and export evidence |
+| GitHub benchmarks | Check structured README tables in [CI](action.yml) with source-row suggestions |
+| Two tables | Review column mappings, filter anomalies and correct references in [batch mode](docs/workflows.md) |
+| Scientific evidence | Locate a [published example](docs/research-cli.md) and inspect the paper and supplement in the [PDF reader](docs/演示指南.md) |
 
-source = Table(b"model,version,accuracy\nA,v1,91\nA,v2,91\n", "source.csv")
-claims = Table(b"model,version,accuracy,ref\nA,v1,91,R2\n", "answers.csv")
-item = audit(source, claims, keys=[[0, 0], [1, 1]], value=[2, 2], citation=3)["rows"][0]
-assert item["code"] == "CITATION_KEY_MISMATCH"
-assert item["suggestion"] == 0  # R1 in Studio
-```
+[![Batch verification and correction](docs/replay.gif)](docs/workflows.md)
 
-Run `python -m examples.batch_demo` for a full example. The caller chooses the relevant fields and supplies trusted snapshots. The checks do not independently establish the truth of the source or infer omitted business rules.
+## Integrations
 
-## Optional PDF workspace
+| Path | Status | Guide |
+|---|---|---|
+| Python, Studio, CLI | 🟢 Local implementation | [SDK](docs/report-sdk.md) · [Studio](docs/studio-guide.md) |
+| Deep Agents, LangGraph | 🟢 Scripted model, real framework execution | [Reproduction](docs/host-integration.md) |
+| MCP stdio, REST, OpenAPI | 🟢 Tool and HTTP tests | [Host policy](connectors/host-policy.json) |
+| OpenAI Agents, AutoGen, AG2, LlamaIndex | 🟢 Offline SDK tool calls | [Adapters](connectors/sdk_tools.py) |
+| Dify | 🟡 Local plugin tool, no hosted deployment | [Plugin](connectors/dify) |
+| CrewAI, LangChain | 🟢 Offline SDK tool calls | [Setup and scope](docs/connectors.md) |
+| GitHub Actions | [![Evidence checks](https://github.com/longevitywxz/OmniAgent/actions/workflows/evidence.yml/badge.svg)](https://github.com/longevitywxz/OmniAgent/actions/workflows/evidence.yml) | [Workflow](.github/workflows/evidence.yml) |
+| Codex, Claude, Cursor, VS Code, low-code tools | 🟡 Client configurations and workflows | [Platform matrix](docs/connectors.md) |
 
-**本地工作台**　Windows 安装下方 PDF 依赖后，完整解压项目并双击 [启动工作台.cmd](启动工作台.cmd)。查看[三分钟演示与操作说明](docs/演示指南.md)及[开发实验记录](docs/实验记录-工作台.md)。
+## How it works and limitations
 
-To try the PDF workspace in an isolated Python environment, install the optional dependencies, fetch the example paper and supplement once, then start the local app. Skip the download to work only with your own files.
+Extraction proposes editable fields. Deterministic checks compare those fields against selected rows. Explicit citations and support searches are shown separately. The host can additionally require complete, unique coverage of an expected list. [Report contract](docs/report-sdk.md) · [Audit API](docs/batch-api.md).
 
-```sh
-python -m pip install -r studio/requirements.txt
-python -m studio.samples
-python -m studio --open
-```
+In **48 constructed reports**, relying on the last tool decision admitted two wrong submissions and rejected two correct ones. A strict handwritten join with coverage checks, the SDK and the final framework check each made zero decision errors. The strict join was faster. At 2,000 valid records, one local run measured 15.21 ms median for that join and 82.51 ms for the SDK. [Reproduce the comparison](docs/host-integration.md). These controlled inputs cannot establish natural hallucination rates or developer time savings.
 
-Click **原文摘录** to open the reader. The example opens with two human-reviewed rows. Importing a PDF instead uses a rule-based candidate extractor. Inspect the highlighted cells, correct fields, confirm the experiment binding and run the same validation core. Uploaded files stay in memory on this machine.
+[27 data examples and licenses](docs/scenarios.md) · [Scientific CLI and replay](docs/research-cli.md) · [Historical evaluations](docs/verification.md) · [Release notes](CHANGELOG.md).
 
-## What the scientific validator checks
+## FAQ
 
-The same material can appear in several experiments. A model can cite a real measurement and a real condition yet attach the measurement to the wrong experiment. OmniAgent checks their relationship before accepting a structured answer.
+1. **What is OmniAgent?** A local evidence checker and Python component for structured claims.
+2. **Does it plan and execute tasks?** Your agent retains planning and execution.
+3. **Do I need a key?** Core verification and local rules require none.
+4. **Where does data go?** Local Studio uses loopback and browser storage. Optional model calls, exports and external hosts have their own data boundaries.
+5. **Why use it alongside SQL or Pandas?** A strict join can be enough. The SDK packages coverage, conflict handling, citation checks and explanations.
+6. **How does it relate to Guardrails?** Use it where validation requires a specific source record and a host-owned scope.
+7. **Can it verify every sentence?** It checks extracted fields. Inspect skipped passages and the original wording.
+8. **What if citations are missing?** A search can find support. The final verifier requires explicit valid references.
+9. **Can it read PDFs automatically?** Text, selected tables and optional OCR yield candidates. Confirm the source and units.
+10. **Can I keep my agent?** Yes. Register a tool and enforce an independent check at submission.
+11. **Does this prevent every hallucination?** No. Source truth, omissions outside the expected scope and arbitrary reasoning remain open.
+12. **Before deployment?** Validate the mapping and trusted sources. Review [limits and data retention](docs/studio-guide.md). Local services assume a single operator.
 
-In [Kutorglo et al., Table 4 and §2.5](https://pmc.ncbi.nlm.nih.gov/articles/PMC10414019/), two entries for the same material report different hydrogen evolution rates.
+## Roadmap and contributing
 
-| Table 4 | Added Pt | Sacrificial agent | Rate (μmol g⁻¹ h⁻¹) |
-|---|---|---|---:|
-| Entry 1 | No | None | 28 |
-| Entry 3 | No | Ethanol | 335 |
+Open validation questions include onboarding time, independent user testing and real deployment error rates. Please include a minimal redistributable example, expected decision and regression test when contributing. Run `python -m unittest discover -v`.
 
-Ask for the rate without an added sacrificial agent. The [correct submission](examples/real_conditions/correct.json) returns `COMPLETE` with **28**. The [mixed submission](examples/real_conditions/misjoined.json) cites the wrong row and returns `INCOMPLETE`. Changing the answer after selecting valid evidence produces `OUTPUT_MISMATCH`.
-
-The [source records](examples/real_conditions/sources/table4.json) were transcribed by hand. The mismatches are constructed tests. The host supplies the experiment assignments, the trusted task and the source snapshots. The optional workspace can extract unconfirmed candidates from selected table layouts. No live model error rate was measured.
-
-## Scientific CLI examples
-
-```sh
-git clone https://github.com/longevitywxz/OmniAgent.git
-cd OmniAgent
-python scripts/smoke_release.py
-```
-
-```text
-correct COMPLETE
-misjoined INCOMPLETE
-supplement F COMPLETE calls 1 cost 1
-supplement D INCOMPLETE calls 1 cost 1
-```
-
-Inspect a decision with its evidence locations, values and units.
-
-```sh
-python -m omniagent check examples/real_conditions/correct.json --sources examples/real_conditions/sources --task examples/real_conditions/host-task.json
-```
-
-Replay a one-call follow-up using public hints about missing fields. Pick a new trace path for each run.
-
-```sh
-python -m omniagent run examples/offline/episode.json --sources examples/offline/sources --tools examples/offline/host-tools.json --task examples/offline/host-task.json --policy F --trace demo.jsonl
-```
-
-## Use it in a pipeline
-
-```python
-from pathlib import Path
-from omniagent.contracts import loads
-from omniagent.evaluate import check_untrusted
-from omniagent.host import read_sources
-
-base = Path("examples/real_conditions")
-task = loads((base / "host-task.json").read_text(encoding="utf-8"))
-sources = read_sources(base / "sources")
-candidate = loads((base / "correct.json").read_text(encoding="utf-8"))
-decision = check_untrusted(candidate, sources, expected_task=task)
-print(decision.status, decision.claims)
-```
-
-Keep the task, source files and tool responses under host control. A candidate cannot supply its own receipts or relax the frozen task. Each accepted field must resolve to the same paper, revision, sample and experiment. Missing values stay unknown. Conflicting evidence may require review. Use ordinary decimal strings for fractional rates, such as `"0.028"`.
-
-| Exit | State | Meaning |
-|---:|---|---|
-| 0 | COMPLETE | The submitted or reconstructed answer has joint support |
-| 1 | INCOMPLETE | No eligible group has adequate support |
-| 2 | REVIEW | A relevant conflict requires review |
-| 3 | INVALID_INPUT | The input violates the contract |
-| 4 | ERROR | The run failed |
-| 5 | OUTPUT_MISMATCH | The proposed answer or its citations differ from replay |
-| 6 | NOT_APPLICABLE | The full-read baseline cannot run under this budget |
-
-## Reproduce the evaluation
-
-```sh
-python -m unittest discover -v
-python -m bench.run --split dev --offline
-```
-
-The scorer checks the selected experiment, submitted values, detailed citations and actions against the frozen fixtures and the evidence actually opened. It is independent of the production validator. The [35 aggregate rows](docs/results.csv) cover **24 synthetic cases × 7 policies × 5 budgets**. At three calls, all six strict policies recovered the same six recoverable cases. The fixed-order policy also reached that ceiling. [Results, denominators and limitations](docs/verification.md)
-
-## 中文说明
-
-工作台支持跨领域表格与人工 PDF 摘录。科研命令行核心检查数值、条件和引用能否共同指向同一次实验，支持一个样品下的单组存在性查询，字段包括产氢速率、光源和是否外加牺牲剂。上面的命令可以在离线环境复现跨组误拼、答案篡改和有限预算补查。
-
-接入时由宿主锁定任务并提供可信结构化来源。实验归属需要事先确认，校验器无法替代原文标注。命令行策略评测使用合成开发题。另有真实 PDF 开发测试与表格的受控反例，三者分开报告。
-
-- [接口、数据格式和数值精度](docs/API.md)
-- [补查策略、执行轨迹与独立评分](docs/RUNNER.md)
-- [验证结果与适用范围](docs/verification.md)
-
-## Contributing
-
-To report a mismatch, include a minimal shareable task, source records, the candidate and the expected decision. Use synthetic examples when source material cannot be redistributed. Run the tests and include a regression case with a fix.
-
-## License
-
-The code and original project materials are available under the [Apache License 2.0](LICENSE). Referenced publications retain their original terms. The repository does not redistribute paper PDFs. The [seven public table excerpts](docs/scenarios.md#sources) retain their respective terms.
+[Apache-2.0](LICENSE) covers code and original materials. Publications and third-party datasets retain their respective terms. Paper PDFs are excluded.

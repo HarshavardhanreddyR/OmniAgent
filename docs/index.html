@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OmniAgent · 免安装体验</title>
+<style>
+*{box-sizing:border-box}body{background:#f8fafc;color:#0f172a;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;margin:0}
+main{max-width:950px;margin:auto;padding:22px}header,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}a{color:#4338ca}strong{font-size:21px}
+h1{font-size:clamp(32px,5vw,50px);letter-spacing:-.04em;line-height:1.2;margin:32px 0 12px}h2{font-size:23px}small{color:#475569}section{padding:clamp(14px,4vw,30px);border:1px solid #dbe1f2;border-radius:14px;background:white;margin:20px 0}
+button,select{cursor:pointer;border:1px solid #c7d2fe;border-radius:8px;background:white;color:#3730a3;font:inherit;padding:8px 13px}button:first-child,button:hover{color:white;background:#4f46e5}
+.output{border-left:3px solid #d97706;padding:12px;background:#fff7ed;color:#9a3412}.pass{background:#ecfdf5;color:#065f46;border-color:#059669}mark{background:#ffedd5;color:#9a3412;padding:4px}table{width:100%;border-collapse:collapse;font-size:15px;text-align:left}td,th{border-bottom:1px solid #e2e8f0;padding:9px;white-space:nowrap}.scroll{overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main><header><strong>OmniAgent</strong><a href="https://github.com/longevitywxz/OmniAgent">GitHub · 在本机核验自己的文件 ↗</a></header>
+<h1>同样是 91%，引用对了吗？</h1><small>免安装体验　·　仅使用内置构造数据，无上传入口。以下为固定样例的浏览器演示。</small>
+<section><h2>核验一条声明</h2><p>报告　Model A <mark>v1</mark> 准确率 91% <b id="ref">[R2]</b></p><p>证据　Model A <mark id="version">v2</mark> 准确率 91%</p>
+<p class="output" id="result" role="status">比较报告和记录中的版本。</p><nav><button id="test">核验</button><button id="reset">重置</button></nav></section>
+<section><h2>两张表，哪些声明有问题？</h2><button id="load">加载两表示例</button><div id="tables" hidden><h3>原始记录</h3><div id="sources" class="scroll"></div><h3>报告与证据</h3>
+<nav><select aria-label="筛选" id="scope"><option>全部</option><option>仅异常</option></select><button id="fix">将第一条改用 R1 并复核</button><button id="download">下载样例报告</button></nav>
+<p id="counts" role="status"></p><div class="scroll" id="claims"></div></div></section>
+<section><h2>Agent 轨迹 · 草稿通过后发生了什么？</h2>
+<nav><button data-step="0">草稿核验</button><button data-step="1">最终提交</button><button data-step="2">宿主决定</button></nav>
+<pre id="detail"></pre><small>构造步骤回放。完整本地版包含 48 条框架轨迹和自有记录导入。</small></section>
+</main><script>
+const get=id=>document.getElementById(id);
+let phase=0;
+function single(n){
+ phase=n;get('ref').textContent=n===2?'[R1]':'[R2]';get('version').textContent=n===2?'v1':'v2';
+ get('result').textContent=['比较报告和记录中的版本。','引用错误。R2 的版本是 v2，报告要求 v1。','核验通过。R1 的模型、版本、数值都一致。'][n];
+ get('result').className='output'+(n===2?' pass':'');get('test').textContent=['核验','修正引用并复核','再试一次'][n]
+}
+get('test').onclick=()=>single((phase+1)%3);get('reset').onclick=()=>single(0);
+const src=[['Model A','v1',91],['Model A','v2',91],['Model B','v1',88],['Model C','v1',75],['Model C','v1',79]];
+const rows=[['Model A','v1',91,2],['Model A','v2',91,2],['Model B','v1',89,3],['Model C','v1',75,4],['Model A','',91,1]];
+const table=items=>'<table>'+items.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
+const decide=([m,v,num,id])=>{const [a,b,c]=src[id-1];return !v?'版本缺失':a!==m||b!==v?'引用错误':src.some(([x,y,z])=>x===m&&y===v&&z!==c)?'同组冲突':c!==num?'数值错误':'通过'};
+function batch(){
+ const shown=rows.map(r=>[...r.slice(0,3),'R'+r[3],decide(r)]),bad=shown.filter(r=>r[4]!=='通过');
+ get('tables').hidden=false;get('counts').textContent='5 项 · 未解决 '+bad.length+' 项';
+ get('sources').innerHTML=table([['编号','模型','版本','准确率 %'],...src.map((r,i)=>['R'+(i+1),...r])]);
+ get('claims').innerHTML=table([['模型','版本','准确率 %','引用','核验结果'],...(get('scope').selectedIndex?bad:shown)]);
+ get('fix').disabled=rows[0][3]===1;
+ get('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({sample:true,source:src,originalFirstRef:'R2',results:shown},null,2)]));a.download='OmniAgent-example.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+}
+get('load').onclick=()=>{rows[0][3]=2;batch()};get('scope').onchange=batch;get('fix').onclick=()=>{rows[0][3]=1;batch()};
+for(const button of document.querySelectorAll('[data-step]'))button.onclick=()=>get('detail').textContent=['工具核验通过 · Model A v1 91% [R1]，来源 v1。','最终报告已改变 · Model A v1 91% [R2]，来源变为 v2。','宿主阻止交付 · CITATION_KEY_MISMATCH。请确认 R1 后重新提交。'][button.dataset.step];
+document.querySelector('[data-step]').click();
+</script></body></html>

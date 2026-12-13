@@ -1,37 +1,16 @@
 <!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OmniAgent Studio · 答案与证据核验</title>
-<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/home.css">
-</head><body>
-<main>
-<header><h1><img src="/mark.svg" alt=""> OmniAgent Studio</h1></header>
-<p class="lead">核对 AI 答案和原始记录，找出引用错的对象、版本与条件</p>
-<nav aria-label="快捷入口">
-<a href="/studio?demo=version"><span>示例</span><b>立即体验</b></a>
-<a href="/batch"><span>表格</span><b>批量核验</b></a>
-<a href="/inspector"><span>Agent</span><b>轨迹复核</b></a>
-<a href="/paper"><span>PDF</span><b>原文摘录</b></a>
-<a href="/studio"><span>场景</span><b>全部 27 项</b></a>
-<a href="https://github.com/longevitywxz/OmniAgent" target="_blank" rel="noreferrer"><span>GitHub</span><b>Apache-2.0 ↗</b></a>
-</nav>
-<section id="hero">
-<div class="copy">
-<span class="pill">机器学习　/　引用核验</span>
-<h2>同样是 91%<br>引用对了吗？</h2>
-<p>答案写的是 Model A v1<br>引用却指向了 v2 的测试记录。</p>
-<div class="buttons"><a class="go" href="/studio?demo=version">找出错引 <span>→</span></a>
-<a href="/batch">核验我的数据</a></div>
-</div></section>
-<section class="paths">
-<h3>用自己的文件试试</h3>
-<p>文件仅在本机处理。刷新前请保存需要保留的记录。</p>
-<ul>
-<li><a href="/batch">批量找错　→</a>　导入原始表和答案表，匹配字段，筛出异常并导出报告。</li>
-<li><a href="/studio">逐条对照　→</a>　查看字段差异、补查缺项，或回读已有的核验记录。</li>
-<li><a href="/inspector">复核提交　→</a>　对照工具检查与最终提交，确认哪份报告被拦下。</li>
-<li><a href="/paper">核对原文　→</a>　在 PDF 上框选对应内容，保留页码和原文位置。</li>
-</ul>
-</section>
-<footer>OmniAgent Studio　0.5.0 <span>●　本地运行</span></footer>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OmniAgent · AI 报告与证据核验</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/home.css"><script defer src="/shell.js"></script><script defer src="/home.js"></script></head>
+<body><main class="landing">
+<section class="lead"><div><p class="eyeline">AI 报告与证据核验</p><h1>同样是 91%，<br>引用对了吗？</h1>
+<p>把原始数据和 AI 报告放在一起，找出错引的版本、冲突的数值和缺失的条件。</p>
+<div class="actions"><button class="primary" id="try">体验一次核验</button><a class="btn" href="/workspace#check">导入文件</a></div><small>本机处理　·　核心核验无需 API Key</small></div>
+<article id="example"><div class="top"><strong>核对一条模型评测</strong><small>构造示例</small></div>
+<p>AI 报告</p><div class="record">Model A <mark>v1</mark> 的准确率为 <b>91%</b> <code id="ref">[R2]</code></div>
+<p id="loc">原始记录　/　R2</p><div class="record">Model A <mark id="version">v2</mark> 的准确率为 <b>91%</b></div>
+<div id="response" role="status">对照模型、版本和准确率，看看这条引用是否成立。</div>
+<button id="test">核验</button><button id="reset" hidden>重新体验</button></article></section>
+<nav class="routes"><a href="/workspace#check">核验一份报告<small>Excel 和 AI 文本</small></a><a href="/batch">核对两张表<small>自动匹配列和异常筛选</small></a><a href="/paper">检查论文<small>PDF 原文与补充材料</small></a><a href="/workspace#integrate">接入我的 Agent<small>SDK、MCP 与 API</small></a></nav>
+<div class="top"><h2>从你的场景开始</h2><a href="/studio">浏览 27 个单条示例 ↗</a></div><div class="catalog" id="templates"></div>
+<footer>OmniAgent Studio 0.6.0　 ·　Apache-2.0　 <a href="/inspector">Agent 轨迹</a>　<a href="/workspace#help">帮助中心</a>　<a href="https://github.com/longevitywxz/OmniAgent">GitHub ↗</a></footer>
 </main></body></html>

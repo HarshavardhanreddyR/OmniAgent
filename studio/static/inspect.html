@@ -3,12 +3,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OmniAgent · 轨迹复核</title><link rel="icon" href="/mark.svg">
 <link rel="stylesheet" href="/inspect.css"><script defer src="/inspect.js"></script>
-</head><body>
+<link rel="stylesheet" href="/shell.css"><script defer src="/shell.js"></script></head><body>
 <header><a href="/" class="logo"><img src="/mark.svg" alt="">OmniAgent</a><span>轨迹复核</span><a href="/batch">批量核验 ↗</a></header>
 <main>
 <div class="title"><div><h1>工具查过的答案，提交时变了吗？</h1>
 <p>比较草稿核验与最终决定。只有整份报告通过，宿主才会把它写入本地记录。</p></div>
 <button id="export" disabled>导出当前轨迹</button></div>
+<details class="oaImport"><summary>导入我的 Agent 轨迹</summary>
+<p>选择导出的 JSON / JSONL 或包含 steps 数组的 JSON。每一步可包含 name、input、output、evidence、decision。仅查看文件自述，不会当作已验证的判定。</p><input id="own" type="file" accept=".json,.jsonl"><button id="sampleTrace">下载格式示例</button><div id="nodes"></div><pre id="node"></pre></details>
 <div id="scope">正在加载本地回放…</div>
 <nav aria-label="轨迹筛选"><select id="family" aria-label="业务场景"><option value="">全部场景</option><option value="api">API 延迟</option><option value="ml">模型评测</option></select>
 <div id="filters"></div></nav>

@@ -11,7 +11,7 @@ $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $probe = @'
 import hashlib, importlib, importlib.metadata, json, pathlib, sys
 assert sys.version_info >= (3,11), 'Python 3.11+ required'
-for module in ('pdfplumber','pypdfium2','PIL'):
+for module in ('pdfplumber','pypdfium2','PIL','openpyxl','xlrd','docx'):
     importlib.import_module(module)
 required=pathlib.Path(sys.argv[1])/'studio'/'requirements.txt'
 if required.exists():
@@ -101,7 +101,7 @@ try {
         }
         $ready = Get-Ready $number
         if ($ready -and $ready.ok -eq $true -and $ready.app -ceq 'OmniAgent Studio' -and
-            $ready.instance -ceq $runtime.instance -and $ready.version -eq '0.5.0') {
+            $ready.instance -ceq $runtime.instance -and $ready.version -eq '0.6.0') {
             $chosen = $number; $reuse = $true; break
         }
     }

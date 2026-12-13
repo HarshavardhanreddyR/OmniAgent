@@ -1,0 +1,22 @@
+*{box-sizing:border-box}
+:root{--accent:#4f46e5;--line:#e2e8f0;--muted:#64748b;--good:#047857;--warn:#9a4e00;--tint:#eef2ff}
+body{margin:0;background:#f8fafc;color:#0f172a;font:15px/1.65 Inter,"Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+[hidden]{display:none!important}code,pre{font-family:Consolas,monospace}
+.oaNav{position:relative;display:flex;align-items:center;gap:34px;min-height:62px;padding:0 max(4%,calc((100vw - 1260px)/2));background:white;border-bottom:1px solid var(--line);z-index:8}
+.oaNav a{color:#465670;text-decoration:none;font-weight:500;font-size:14px;white-space:nowrap}
+.oaNav .oaBrand{font-size:20px;font-weight:730;display:flex;gap:9px;align-items:center;color:#151d3d;letter-spacing:-.6px}
+.oaNav nav{display:flex;gap:26px;background:none;padding:0;margin:0;border:0;width:auto;position:static}
+.oaNav a:hover,.oaNav a.current{color:#4338ca}
+.oaNav .oaSettings{margin-left:auto;color:#4338ca}
+.oaMenu{display:none}.oaMismatch{padding:12px;background:#fff3df;color:#8e3608;text-align:center}
+body:not(.developer) .devOnly,body:not(.personal) .assistant{display:none!important}
+.assistant{width:66px;height:66px;border-radius:50%;background:#e3f4ff url('/inspector.png') 84% 10%/350% auto no-repeat;float:right}
+body>header .brand,body>header .logo{display:none}
+body>header{background:#fff;color:#0f172a}
+@media(max-width:790px){.oaNav{gap:10px;min-height:54px}.oaNav nav{display:none}.oaNav.show nav{display:flex;position:absolute;top:100%;left:0;right:0;background:white;padding:15px;flex-wrap:wrap;gap:18px;box-shadow:0 8px 20px #17255415}.oaMenu{display:block;padding:5px 10px}.oaNav .oaBrand{font-size:17px}.oaNav .oaSettings{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.flow>div[role=button]{cursor:pointer}.flow>div:hover{outline:2px solid #818cf8}
+.oaImport{padding:12px;background:white;margin:12px 0;border:1px solid #dbe3f3;border-radius:10px}
+.oaImport summary{cursor:pointer;color:#4338ca}.oaImport pre,#phase{white-space:pre-wrap;overflow-wrap:anywhere;max-height:340px;overflow:auto}
+#nodes{max-height:175px;overflow:auto}#nodes button{margin:6px}

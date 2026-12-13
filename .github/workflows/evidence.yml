@@ -1,0 +1,28 @@
+name: Evidence connector tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -B -m unittest discover -s tests -p 'test_bridge*.py' -v
+      - name: Verify README benchmark diagnostic and suggestion
+        shell: bash
+        run: |
+          set +e
+          python -B -m omniagent.bridge_cli check --source connectors/results.csv --claims connectors/README.md --keys model:model,version:version --value accuracy:accuracy --citation ref --format github > evidence.log
+          result=$?
+          set -e
+          test "$result" -eq 1
+          grep -q 'line=7,title=CITATION_KEY_MISMATCH' evidence.log
+          grep -q '建议原表行(1基)=1' evidence.log
+          cat evidence.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence-diagnostics
+          path: evidence.log
