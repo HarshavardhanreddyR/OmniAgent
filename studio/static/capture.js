@@ -25,6 +25,6 @@ function drawCapture(){
  on('clips',e=>{if(e.target.dataset.remove!==undefined){clips.splice(Number(e.target.dataset.remove),1);drawCapture()}});
  on('transfer',()=>job('正在回读原文…',async()=>{
    const t=await api('table/capture',clips.map(r=>r.map(c=>c.a)));
-   $('transfer').outerHTML=`<a id="openTable" class="back" href="/?table=${t.id}" target="_blank">打开核验表 · ${t.rows.length} 条 ↗</a>`
+   $('transfer').outerHTML=`<a id="openTable" class="back" href="/studio?table=${t.id}" target="_blank">打开核验表 · ${t.rows.length} 条 ↗</a>`
  }))
 }

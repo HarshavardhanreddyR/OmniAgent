@@ -34,3 +34,17 @@ label select,input{width:100%;font-weight:450;font-size:14px}
 @media(max-width:1090px){header a{margin-left:auto}#form{padding:12px;gap:12px}#grid{margin:0 12px}td,th{padding:10px 9px}}
 @media(max-width:800px){.reader{height:auto}#form,#log{overflow:visible}header a{font-size:12px}#grid{flex:none;max-height:340px}.document{height:68px}.question{padding:12px}.pair{padding:8px}#presets{padding:4px 12px 10px}#cases{font-size:16px}#kind{font-size:11px}}
 @media(max-height:820px){#form{gap:9px;padding:12px 16px}.pair{padding:7px 10px}.question{padding:10px 18px}td,th{padding:8px 10px}#presets{padding-bottom:9px}}
+
+header .brand{color:#18283d;text-decoration:none}
+#lookup{width:calc(100% - 40px);margin:0 20px 10px;height:32px;font-size:13px}
+#repair{margin-top:9px;background:#fff;color:#483bc2;border-color:#c1bcfa;min-height:34px}
+#report h3{font-size:17px}
+@media(max-width:1130px){header h1{display:none}header .brand{margin-right:auto}header a{margin-left:0}}
+@media(max-width:800px){
+ header .brand{width:100%}header{justify-content:space-between}
+ .reader{order:2}.review{order:1;min-height:0}
+ #form{gap:10px;padding:12px}#run{position:sticky;bottom:9px;z-index:3}
+ .pair{padding:6px 9px}#report .verdict{padding:10px}#report p{margin-top:3px}
+ #lookup{width:calc(100% - 24px);margin:0 12px 8px}
+ #repair{font-size:13px}header button,header a{font-size:12px;padding:0 4px}
+}

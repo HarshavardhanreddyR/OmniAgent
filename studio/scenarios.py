@@ -54,6 +54,13 @@ def handle(path, args, raw, name, sessions):
             raise ValueError('会话已失效，请重新打开表格。')
         TABLES.move_to_end(tid)
         table, refs, tasks = TABLES[tid]
+        if path == 'batch':
+            from .batch import audit
+            payload = json.loads(raw)
+            claims = TABLES.get(payload.pop('claims', None))
+            if not claims:
+                raise ValueError('请重新加载两张表格。')
+            return audit(table, claims[0], **payload)
         if path == 'info':
             return dict(**table.info(), refs=refs)
         data = json.loads(raw)

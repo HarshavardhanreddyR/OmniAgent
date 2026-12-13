@@ -1,24 +1,51 @@
-# OmniAgent
+<h1 align="center">OmniAgent Studio</h1>
 
-**Check whether a claim and its evidence refer to the same record.**
+<p align="center"><strong>核对 AI 答案和原始记录，找出引用错的对象、版本与条件</strong></p>
 
-核对一个答案是否来自同一对象、同一条件和同一版本。支持 CSV、TSV、PDF 原文框选与科研实验核验。
+<p align="center">
+  <a href="#quick-start"><img alt="本地体验 · 快速启动" src="https://img.shields.io/badge/本地体验-快速启动-176ddd?style=for-the-badge"></a>
+  <a href="docs/workflows.md"><img alt="两张表 · 批量核验" src="https://img.shields.io/badge/两张表-批量核验-6554d9?style=for-the-badge"></a>
+  <a href="docs/演示指南.md"><img alt="PDF · 原文摘录" src="https://img.shields.io/badge/PDF-原文摘录-087f75?style=for-the-badge"></a>
+  <a href="docs/scenarios.md"><img alt="示例 · 27 项" src="https://img.shields.io/badge/示例-27_项-b96912?style=for-the-badge"></a>
+  <a href="LICENSE"><img alt="Code Apache 2.0" src="https://img.shields.io/badge/Code-Apache_2.0-7341bb?style=for-the-badge"></a>
+</p>
 
-Python 3.11+ · Standard-library core · Optional PDF workspace · [Apache-2.0](LICENSE) · [中文说明](#中文说明)
+[![两个版本的准确率都是 91%，怎样发现错误引用？](docs/cover.png)](#quick-start)
 
-## OmniAgent Studio 0.3.0
+**Model A v1 和 v2 在测试集上都是 91%。** 如果一份报告声称 v1 得到 91%，却引用 v2 的记录，只查数值就会漏掉这个错误。打开“找出错引”，检查版本差异，再换回支持原答案的记录。
 
-Run the local app from the repository root with Python 3.11+. The table workspace needs only the standard library.
+- [开始使用](#quick-start) · [两张表自动匹配、筛选异常、恢复工作区](docs/workflows.md)
+- [27 个场景及数据来源](docs/scenarios.md) · [PDF 原文核验](docs/演示指南.md)
+- [Python 批量接口](docs/batch-api.md) · [可运行示例](examples/batch_demo.py) · [科研核心](docs/API.md)
+
+## Quick start
+
+Verify the evidence behind a claim. Match objects, versions and conditions before comparing a value. Studio 0.4.0 runs on your machine. The table tools require Python 3.11+ and the standard library.
 
 ```sh
+git clone https://github.com/longevitywxz/OmniAgent.git
+cd OmniAgent
 python -m studio --open
 ```
 
-Start with [27 examples](docs/scenarios.md), or import a UTF-8 CSV or TSV. Choose the target row, value and optional unit columns. Swap the evidence row to inspect the mismatched conditions. Hide one condition to compare zero calls with one actual reread. Download a JSON record with original cells and a SHA-256 digest.
+Use **找出错引** for the version example or **批量核验** to check a table of claims against a separate source. Explicit references are checked before any replacement. A suggested correction needs your confirmation. Without a reference column, matching looks for supporting rows and cannot verify an original citation.
 
-**中文快速体验**　在项目目录运行上面的命令，选择“软件工程”，点击“跨组误拼”并运行核验。还可以选取任意带文本层的 PDF，进入“通用摘录”，框选原文生成表格。详见[跨领域指南与来源](docs/scenarios.md)和[表格接口](docs/table-contract.md)。
+![Recorded interaction showing the wrong version, corrected source and both decisions](docs/replay.gif)
 
-![Studio showing how a test result from a different commit is rejected](docs/studio.png)
+## Use the batch checker in Python
+
+```python
+from studio.tables import Table
+from studio.batch import audit
+
+source = Table(b"model,version,accuracy\nA,v1,91\nA,v2,91\n", "source.csv")
+claims = Table(b"model,version,accuracy,ref\nA,v1,91,R2\n", "answers.csv")
+item = audit(source, claims, keys=[[0, 0], [1, 1]], value=[2, 2], citation=3)["rows"][0]
+assert item["code"] == "CITATION_KEY_MISMATCH"
+assert item["suggestion"] == 0  # R1 in Studio
+```
+
+Run `python -m examples.batch_demo` for a full example. The caller chooses the relevant fields and supplies trusted snapshots. The checks do not independently establish the truth of the source or infer omitted business rules.
 
 ## Optional PDF workspace
 

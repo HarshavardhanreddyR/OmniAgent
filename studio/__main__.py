@@ -63,13 +63,17 @@ class Handler(BaseHTTPRequestHandler):
         path=url.path
         args={k:v[0] for k,v in parse_qs(url.query).items()}
         post=self.command=='POST'
-        if not post and path in ('/','/paper','/tables.js','/tables.css','/capture.js','/app.js','/style.css','/mark.svg'):
-            item=STATIC/({'/':'tables.html','/paper':'index.html'}.get(path,path[1:]))
+        if not post and path in ('/','/studio','/batch','/inspector.png','/home.css','/batch.css','/batch.js','/transfer.js','/paper','/tables.js','/tables.css','/capture.js','/app.js','/style.css','/mark.svg'):
+            pages = {'/':'tables.html' if 'table' in args else 'home.html',
+                     '/studio':'tables.html','/batch':'batch.html','/paper':'index.html'}
+            item=STATIC/pages.get(path,path[1:])
+            if path=='/inspector.png':
+                return self.send(item.read_bytes(),'image/png')
             return self.send(item.read_bytes(),{'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'}[item.suffix]+'; charset=utf-8')
         if not post and path=='/api/catalog':
             return self.send(list(scenarios.CASES.values()))
         if path=='/api/ready':
-            return self.send(dict(ok=True,demo=(self.server.data/'kutorglo.pdf').is_file(),version='0.3.0',
+            return self.send(dict(ok=True,demo=(self.server.data/'kutorglo.pdf').is_file(),version='0.4.0',
                                   app='OmniAgent Studio', instance=sha256(str(ROOT.resolve()).encode()).hexdigest()[:16]))
         if post and self.headers.get('X-Workspace')!='local':
             return self.send({'error':'请从工作台操作。'},code=403)

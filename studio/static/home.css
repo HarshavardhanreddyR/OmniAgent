@@ -1,0 +1,41 @@
+*{box-sizing:border-box}
+body{margin:0;background:#0e0f18;color:#f4f6ff;font-family:"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif}
+main{width:min(1140px,90%);margin:auto;padding-bottom:36px}
+header{display:flex;justify-content:center;border-bottom:1px solid #303341;padding:23px 0 17px}
+h1{display:flex;align-items:center;gap:14px;margin:0;font-size:clamp(28px,3vw,40px);letter-spacing:-1.3px;font-weight:720}
+h1 img{width:1em}
+.lead{text-wrap:balance;text-align:center;font-size:clamp(15px,1.5vw,20px);font-weight:600;margin:18px auto;line-height:1.6}
+nav,.buttons{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+nav{justify-content:center;margin:0 auto 25px}
+a{color:#76bcff;text-underline-offset:4px}
+nav a{display:flex;overflow:hidden;color:white;font-size:13px;line-height:30px;text-decoration:none;border-radius:3px;box-shadow:0 2px 5px #0002}
+nav span{background:#42444f;padding:0 12px;letter-spacing:1px}
+nav b{background:#176ddd;padding:0 12px;font-weight:600}
+nav a:nth-child(2) b{background:#6554d9}
+nav a:nth-child(3) b{background:#087f75}
+nav a:nth-child(4) b{background:#ae5b0a}
+nav a:nth-child(5) b{background:#7341bb}
+a:hover{filter:brightness(1.18)}
+a:focus-visible{outline:3px solid #f68e20;outline-offset:3px}
+#hero{display:flex;align-items:center;position:relative;aspect-ratio:2;background:#edf7ff url('/inspector.png') center/cover no-repeat;color:#0e203e;container-type:inline-size}
+.copy{padding:4% 0 4% 6%;width:48%}
+.pill{border:1px solid #7489a899;background:#ffffff7a;padding:.42em 1em;font-size:clamp(12px,1.65cqw,19px);border-radius:2em;color:#2e455f;display:inline-flex}
+h2{font-size:6cqw;line-height:1.22;letter-spacing:-.035em;margin:2.25cqw 0 1.8cqw;font-weight:800}
+.copy p{font-size:clamp(14px,2cqw,24px);line-height:1.55;color:#40526c;margin:0}
+.buttons{margin-top:2.6cqw;gap:1.1cqw}
+.buttons a{display:inline-flex;align-items:center;gap:1.2cqw;border-radius:7px;padding:1.1cqw 1.65cqw;text-decoration:none;background:#ffffffce;border:1px solid #c9d9ef;font-size:clamp(13px,1.5cqw,18px);font-weight:600;color:#293b66}
+.buttons .go{background:#224fc4;color:white;border-color:#224fc4;box-shadow:0 5px 12px #3967ee22}
+.paths{margin-top:24px;color:#cbd0df;line-height:1.7;font-size:16px}
+h3{display:inline;color:white;font-size:20px;margin-right:20px}
+.paths p{display:inline;font-size:14px;color:#a6b2c7}
+ul{margin:14px 0 22px;padding-left:23px}li{margin:6px 0}
+footer{border-top:1px solid #303341;padding-top:16px;font-size:13px;color:#a7b1cc}footer span{float:right;color:#67dbc2}
+@media(max-width:740px){
+ main{width:94%}header{padding:17px 0 11px}h1{gap:9px}.lead{margin:12px 10px;font-size:14px}
+ nav{gap:6px;margin-bottom:16px}nav a{font-size:12px;line-height:26px}nav b,nav span{padding:0 7px}
+ #hero{aspect-ratio:auto;min-height:360px;background-size:auto 100%;background-position:69% top}
+ .copy{width:100%;padding:36px 0 26px 5%;background:linear-gradient(90deg,#eff8ff 1%,#eff8fff2 32%,#edf7ff00 76%);align-self:stretch;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+ h2{font-size:clamp(29px,7.9vw,47px);margin:19px 0 14px}.copy p{font-size:14px;font-weight:550;background:#f3faffc9;padding:4px 6px}
+ .buttons{gap:7px;margin-top:23px}.buttons a{padding:11px 13px;font-size:14px}
+ .paths{padding:0 6px;font-size:14px}.paths p{display:block;margin:5px 0}
+}

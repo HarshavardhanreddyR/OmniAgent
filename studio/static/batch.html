@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OmniAgent · 批量核验</title><link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/batch.css">
+<script defer src="/batch.js"></script><script defer src="/transfer.js"></script>
+</head><body>
+<header><a class="brand" href="/"><img src="/mark.svg" alt="">OmniAgent</a><h1>批量核验</h1>
+<span class="local"><i></i>本地运行</span><a href="/studio">单条核验</a><a href="/paper">PDF 摘录</a>
+<button id="resume">恢复工作区</button><input hidden id="project" type="file" accept=".json"></header>
+<div class="wrap">
+<div class="intro"><div><h2>检查一批答案的出处</h2><p>用原始记录逐条核对答案。只检查你选择的条件，文件留在本机。</p></div><button id="sample">加载两表示例</button></div>
+<section id="setup">
+<div class="uploads">
+<label><b>原始数据表</b><span id="sname">选择 CSV 或 TSV</span><input id="src" type="file" accept=".csv,.tsv"></label>
+<label><b>待核验答案表</b><span id="cname">选择 CSV 或 TSV</span><input id="ans" type="file" accept=".csv,.tsv"></label>
+</div>
+<details id="pasteBox"><summary>粘贴表格或带字段名的答案</summary>
+<p>可直接粘贴含表头的 CSV / TSV。也可按下方格式逐行填写。先预览字段，再核验。</p>
+<textarea id="paste" rows="3" placeholder="模型=Model A，版本=v1，准确率=91，单位=%，引用=R2"></textarea>
+<button id="usePaste">用作答案表</button></details>
+<small>每份文件至多 1 MiB、2,000 条记录、32 列，使用 UTF-8。引用中的 R1 指原表第 1 条数据，不含表头。</small>
+</section>
+<section id="schema" hidden><details id="rules" open><summary>核验规则与字段映射</summary>
+<p>核对自动配对的列名。至少保留一个条件和一个值。若有原始引用行号，请在下方指定，避免把自动查找到的行当作原引用。</p>
+<div id="mapping"></div>
+<label class="citation">答案表里的引用行号<select id="citation"></select></label>
+<p id="omissions"></p>
+<div class="bar"><button id="saveMap">下载规则模板</button><button id="readMap">套用模板</button><input type="file" id="mapFile" accept=".json" hidden></div>
+</details><div class="bar"><button id="run" class="primary">开始批量核验</button><button id="save" disabled>保存工作区</button></div>
+</section>
+<div role="alert" id="err" hidden></div>
+<section id="results" hidden>
+<div class="bar"><h2 id="totals"></h2><select id="format" aria-label="报告格式"><option value="csv">CSV 明细</option><option value="md">Markdown 报告</option><option value="html">HTML 报告</option><option value="json">JSON 引证</option></select><button id="export">导出报告</button></div>
+<div class="bar"><select id="filter" aria-label="筛选结果"><option value="all">全部结果</option><option value="bad">仅看异常</option><option value="citation">引用错误</option><option value="conflict">同组冲突</option><option value="wrong">答案或单位错误</option><option value="missing">信息不足</option><option value="pass">通过</option></select><input id="search" placeholder="搜索对象、条件或原因" type="search"><small id="shown"></small></div>
+<div class="grid"><table><thead><tr><th>答案行</th><th>核验内容</th><th>引用</th><th>判定与原因</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="pages" class="bar"><button id="before">上一页</button><span id="page"></span><button id="after">下一页</button></div>
+<p>报告按当前筛选范围导出。保存工作区将包含两张完整原表和规则，恢复时重新核验。切换文件前请保存。</p>
+<div id="changes"></div>
+</section>
+</div></body></html>
