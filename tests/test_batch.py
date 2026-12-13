@@ -24,6 +24,56 @@ def check(src, ans, **options):
 
 
 class BatchAudit(unittest.TestCase):
+    def test_mixed_blank_references_report_independent_lookup_and_witnesses(self):
+        source = make([['A','v1','10','ms',''], ['B','v1','10','ms',''],
+                       ['B','v1','11','ms',''], ['C','v1','10','ms',''],
+                       ['C','v1','73','','']])
+        claims = make([['B','v1','10','ms',''], ['Z','v1','10','ms','   '],
+                       ['A','v1','10','ms',' '], ['C','v1','10','ms',''],
+                       ['A','v1','12','ms',''], ['A','v1','10','s',' '],
+                       ['A','v1','10','ms','1'], ['A','v1','10','ms','bad'],
+                       ['A','v1','10','ms','99']])
+        report = check(source, claims, citation=4)
+        expected = ['GROUP_CONFLICT','KEY_NOT_FOUND','MATCH','MEASUREMENT_MISSING',
+                    'VALUE_MISMATCH','UNIT_MISMATCH']
+        for i, lookup in enumerate(expected):
+            row = report['rows'][i]
+            self.assertEqual((row['status'],row['code'],row['source']), ('INCOMPLETE','CITATION_INVALID',None))
+            self.assertEqual(row['lookup'], lookup)
+            self.assertIn('引用缺失',row['reason'])
+            self.assertIn('独立查询',row['reason'])
+            self.assertEqual(row['suggestion'],0 if lookup == 'MATCH' else None)
+        self.assertEqual(report['rows'][0]['evidence_rows'],[1,2])
+        self.assertEqual(report['rows'][1]['evidence_rows'],[])
+        self.assertEqual(report['rows'][3]['evidence_rows'],[3,4])
+        self.assertEqual(report['rows'][6]['code'],'MATCH')
+        for i in (6,7,8):
+            self.assertIsNone(report['rows'][i]['lookup'])
+        for cells in report['evidence'].values():
+            for cell in cells:
+                self.assertEqual(cell['raw'],source.info()['rows'][cell['row']][cell['col']])
+                self.assertEqual(cell['sha'],source.info()['sha'])
+
+    def test_blank_lookup_covers_missing_claims_and_unsupported_source(self):
+        source = make([['A','v1','1e1','ms',''],['B','v1','10','ms','']])
+        claims = make([['A','v1','10','ms',''], ['B','N/A','10','ms',''],
+                       ['B','v1','N/A','ms',' '], ['B','v1','10','N/A','\t']])
+        rows = check(source,claims,citation=4)['rows']
+        self.assertEqual([r['lookup'] for r in rows], ['SOURCE_VALUE_UNSUPPORTED','CLAIM_KEY_MISSING',
+                                                      'CLAIM_VALUE_MISSING','CLAIM_UNIT_MISSING'])
+        self.assertTrue(all((r['status'],r['code'],r['source'],r['suggestion']) ==
+                            ('INCOMPLETE','CITATION_INVALID',None,None) for r in rows))
+
+    def test_blank_override_retains_original_and_uses_existing_validation(self):
+        claims = self.answer(version='v2',ref='  ')
+        corrected = check(self.src,claims,citation=4,overrides={'0':1})['rows'][0]
+        self.assertEqual((corrected['code'],corrected['source']),('MATCH',1))
+        self.assertEqual((corrected['original_citation'],corrected['original_source']),('  ',None))
+        self.assertEqual(corrected['override'],{'from':None,'to':1})
+        self.assertIsNone(corrected['lookup'])
+        rejected = check(self.src,claims,citation=4,overrides={'0':0})['rows'][0]
+        self.assertEqual(rejected['code'],'CITATION_KEY_MISMATCH')
+
     def setUp(self):
         self.src = make([['A', 'v1', '10', 'ms', 'ignored'], ['A', 'v2', '10', 'ms', 'other']])
 

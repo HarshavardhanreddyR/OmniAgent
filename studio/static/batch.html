@@ -31,11 +31,11 @@
 </section>
 <div role="alert" id="err" hidden></div>
 <section id="results" hidden>
-<div class="bar"><h2 id="totals"></h2><select id="format" aria-label="报告格式"><option value="csv">CSV 明细</option><option value="md">Markdown 报告</option><option value="html">HTML 报告</option><option value="json">JSON 引证</option></select><button id="export">导出报告</button></div>
-<div class="bar"><select id="filter" aria-label="筛选结果"><option value="all">全部结果</option><option value="bad">仅看异常</option><option value="citation">引用错误</option><option value="conflict">同组冲突</option><option value="wrong">答案或单位错误</option><option value="missing">信息不足</option><option value="pass">通过</option></select><input id="search" placeholder="搜索对象、条件或原因" type="search"><small id="shown"></small></div>
-<div class="grid"><table><thead><tr><th>答案行</th><th>核验内容</th><th>引用</th><th>判定与原因</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="bar"><h2 id="totals"></h2><select id="scope" aria-label="导出范围"><option value="shown">当前筛选</option><option value="all">完整报告</option></select><select id="format" aria-label="报告格式"><option value="csv">CSV 明细</option><option value="md">Markdown 报告</option><option value="html">HTML 报告</option><option value="json">JSON 引证</option></select><button id="export">导出报告</button></div>
+<p id="counts"></p><div class="sticky"><div id="indicator"></div><div class="bar"><select id="filter" aria-label="筛选结果"><option value="all">全部结果</option><option value="bad">仅看异常</option><option value="citation">引用错误</option><option value="blank">缺少引用</option><option value="conflict">同组冲突</option><option value="wrong">答案或单位错误</option><option value="missing">信息不足</option><option value="pass">通过</option></select><input id="search" placeholder="搜索对象、条件或原因" type="search"><small id="shown"></small></div></div>
+<div class="grid"><table><thead><tr><th>答案行</th><th>核验内容</th><th id="sourceTitle">引用</th><th>判定与原因</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="pages" class="bar"><button id="before">上一页</button><span id="page"></span><button id="after">下一页</button></div>
-<p>报告按当前筛选范围导出。保存工作区将包含两张完整原表和规则，恢复时重新核验。切换文件前请保存。</p>
+<p>可导出完整报告或当前筛选结果。保存工作区将包含两张完整原表和规则，恢复时重新核验。切换文件前请保存。</p>
 <div id="changes"></div>
 </section>
 </div></body></html>

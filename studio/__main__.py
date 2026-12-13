@@ -73,7 +73,7 @@ class Handler(BaseHTTPRequestHandler):
         if not post and path=='/api/catalog':
             return self.send(list(scenarios.CASES.values()))
         if path=='/api/ready':
-            return self.send(dict(ok=True,demo=(self.server.data/'kutorglo.pdf').is_file(),version='0.4.0',
+            return self.send(dict(ok=True,demo=(self.server.data/'kutorglo.pdf').is_file(),version='0.4.1',
                                   app='OmniAgent Studio', instance=sha256(str(ROOT.resolve()).encode()).hexdigest()[:16]))
         if post and self.headers.get('X-Workspace')!='local':
             return self.send({'error':'请从工作台操作。'},code=403)

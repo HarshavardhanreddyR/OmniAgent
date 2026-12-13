@@ -77,6 +77,7 @@ assert corrected['rows'][0]['status'] == 'COMPLETE'
 | --- | --- |
 | index | 答案行0基索引。 |
 | status / code / reason | 四种终态、上表code、简明中文说明；reason中的字段名和值最长预览80字符，完整原值在引用中。 |
+| lookup | OA-06.1新增：未被override更正的空白引用按条件独立查询的结论枚举；其他场景为null。它不替代status/code，不表示引用已补齐，详见下表。 |
 | source | 本轮实际选择的原表行0基，无法选择为null。被拒绝的引用也保留行号，不能把非null理解成已验证。 |
 | suggestion | 能支持现有提交的正确原表行0基，否则null；COMPLETE时也可返回最早可用行。 |
 | original_citation | 原答案引用格的完整原字符串，未配置citation时null。 |
@@ -86,6 +87,29 @@ assert corrected['rows'][0]['status'] == 'COMPLETE'
 | evidence_rows | 去重后的0基原表行索引列表，用`evidence[str(index)]`取对应引证。最多3行，按需包含实际引用、有效建议、组首行及一条足以阻断的记录；非法引用的source为null时仍可提供有效建议的引证。 |
 
 每个单元格引用包含`table_id,sha,row,col,raw`，row／col均0基，raw为冻结快照中的完整原始格值。字段名从顶层columns[col]获得，避免长表头在每格重复。缺值、单位冲突、长数字或文本均可回到原始格核对。引证池只记录本次判定用到的行，不是全组导出，也不声称列出了全部错误。
+
+## OA-06.1 空白引用的独立查询
+
+配置citation时，原引用格为空串或仅由空白字符组成（`str.strip()`后为空），且未设置该答案行的override，结果始终为`INCOMPLETE / CITATION_INVALID`、`source=null`、`original_source=null`；原引用字符串原样保留。即使查得匹配，也不会静默完成。reason直接说明“引用缺失”以及“按条件独立查询”的中文结论。
+
+| lookup稳定枚举 | 独立查询结论 |
+| --- | --- |
+| CLAIM_KEY_MISSING | 答案必需键为空或未知，不能构造完整条件。 |
+| KEY_NOT_FOUND | 原表没有完整同键记录。 |
+| MEASUREMENT_MISSING | 同键原表记录缺值或缺已选单位。 |
+| SOURCE_VALUE_UNSUPPORTED | 同键原表包含不支持的数字格式／精度。 |
+| GROUP_CONFLICT | 同键原表值或单位冲突。 |
+| CLAIM_VALUE_MISSING | 答案值缺失。 |
+| CLAIM_UNIT_MISSING | 答案单位缺失。 |
+| UNIT_MISMATCH | 答案单位与原表不同，reason给出要求单位。 |
+| VALUE_MISMATCH | 答案值不匹配，reason给出应核对原值。 |
+| MATCH | 原表有明确证据支持现有答案，suggestion给出该行；仍缺显式引用。 |
+
+枚举按上表顺序判断，单位错误优先于值错误；同键缺失优先于冲突。只有lookup=MATCH时才给建议。存在匹配组时保留组首行及相关缺失／冲突／格式问题witness，仍通过evidence_rows访问共享引证；无记录或答案键缺失时没有可引用原行。独立查询不把witness当作实际引用source。
+
+非空非法格式（例如`bad`、` 1`）或越界引用沿用原行为，lookup=null。合法引用、无citation自动模式及已设置override的答案行也为lookup=null，保持原判定与更正逻辑；人工更正空白引用后仍记录原空白、from=null及新的to行。
+
+本轮新增3项回归，覆盖同一答案表内空白／纯空格／合法／非法／越界引用混合、全部lookup枚举、witness逐格摘要核对、建议有效性和空白引用人工更正。修复前新增测试因缺少lookup出现3个错误；修复后保留原22项，批量25项及当前全量164项均通过。
 
 ## 嵌入、复杂度与实际验证
 

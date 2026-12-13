@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opt=(v,s)=>`<option value="${v}">${esc(s)}</option>`;
+let originalPass=0;
 let source,answers,outcome,overrides={},changes=[],visible=[],start=0,epoch=0;
 function problem(e){
  $('err').textContent=e.message;$('err').hidden=false;$('err').scrollIntoView({block:'nearest'})
@@ -29,7 +30,7 @@ function configure(){
  $('schema').hidden=!source||!answers;if($('schema').hidden)return;
  $('rules').open=true;
  const cols=answers.columns.map(norm);
- const cite=cols.findIndex(c=>/^(引用|引用行|引用行号|原表行|citation|source_row|reference)$/.test(c));
+ const cite=cols.findIndex(c=>/^(引用|引用行|引用行号|原表行|证据行|citation|source_row|ref|reference|evidence|引用编号)$/.test(c));
  const choices=opt('','请选择')+cols.map((c,i)=>opt(i,answers.columns[i])).join('');
  $('citation').innerHTML=opt('','无引用列，自动按条件查找')+choices.slice(opt('','请选择').length);
  $('citation').value=cite<0?'':cite;
@@ -37,7 +38,7 @@ function configure(){
  source.columns.forEach((c,i)=>{
   let n=norm(c),j=cols.indexOf(n);
   $('col'+i).value=j<0||j===cite?'':j;
-  $('role'+i).value=/^(unit|单位|units)$/.test(n)?'unit':/^(值|数值|准确率|value|accuracy|score|结果|result|分数|金额|原文值)$/.test(n)?'value':/^(备注|remark|notes?|created_at|operator|file_path)$/.test(n)?'ignore':'key'
+  $('role'+i).value=/^(unit|单位|units)$/.test(n)?'unit':/^(值|数值|准确率|value|accuracy|score|结果|result|分数|金额|原文值|p95|p99|延迟)$/.test(n)?'value':/^(备注|remark|notes?|created_at|operator|file_path)$/.test(n)?'ignore':'key'
  });
  updateRules();$('filter').value='all';$('search').value=''
 }
@@ -93,8 +94,14 @@ action('usePaste',async()=>{
  }
  answers=await upload(new File([text],text.includes('\t')?'粘贴答案.tsv':'粘贴答案.csv'));configure();$('pasteBox').open=false
 });
-const labels={pass:'通过',conflict:'同组冲突',wrong:'答案不符',missing:'信息不足',citation:'引用错误'};
+const labels={blank:'缺少引用',pass:'通过',conflict:'同组冲突',wrong:'答案不符',missing:'信息不足',citation:'引用错误'};
+function autoMode(){return outcome.task.citation===null}
+function labelFor(r){
+ if(r.status==='COMPLETE'&&autoMode())return '找到支持行';
+ return labels[category(r)]
+}
 function category(r){
+ if(r.code==='CITATION_INVALID'&&r.lookup)return 'blank';
  return r.status==='COMPLETE'?'pass':r.status==='CONFLICT'?'conflict':r.status==='OUTPUT_MISMATCH'?'wrong':r.code.startsWith('CITATION_')?'citation':'missing'
 }
 const rowName=i=>i===null?'未定位':'R'+(i+1);
@@ -107,7 +114,7 @@ function show(){
  visible=outcome.rows.filter(r=>(f==='all'||f===category(r)||f==='bad'&&r.status!=='COMPLETE')&&norm(describe(r)+' '+r.reason).includes(q));
  if(start>=visible.length)start=0;
  $('shown').textContent='当前 '+visible.length+' 条';
- $('rows').innerHTML=visible.slice(start,start+30).map(r=>`<tr><td>答案 ${r.index+1}</td><td>${esc(describe(r))}</td><td>${r.override?esc(r.original_citation??rowName(r.original_source))+' → ':''}${rowName(r.source)}</td><td class="${category(r)}"><b>${labels[category(r)]}</b>${esc(r.reason)}<details><summary>查看依据</summary>${esc(evidence(r)||'没有匹配的原表记录')}</details></td><td>${r.suggestion!==null&&r.status!=='COMPLETE'?`<button data-fix="${r.index}">改用 ${rowName(r.suggestion)} 复核</button>`:r.override?`<button data-undo="${r.index}">撤销更正</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5">没有匹配的记录。</td></tr>';
+ $('rows').innerHTML=visible.slice(start,start+30).map(r=>`<tr><td>答案 ${r.index+1}</td><td>${esc(describe(r))}</td><td>${r.override?esc(r.original_citation||rowName(r.original_source))+' → ':''}${rowName(r.source)}</td><td class="${category(r)}"><b>${labelFor(r)}</b>${esc(r.reason)}<details><summary>查看依据</summary>${esc(evidence(r)||'没有匹配的原表记录')}</details></td><td>${r.suggestion!==null&&r.status!=='COMPLETE'?`<button data-fix="${r.index}">改用 ${rowName(r.suggestion)} 复核</button>`:r.override?`<button data-undo="${r.index}">撤销更正</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5">没有匹配的记录。</td></tr>';
  $('before').disabled=start===0;$('after').disabled=start+30>=visible.length;
  $('pages').hidden=visible.length<=30;$('page').textContent=(start/30+1)+' / '+Math.ceil(visible.length/30);
  $('changes').textContent=changes.join('　·　')
@@ -115,11 +122,19 @@ function show(){
 async function run(next=overrides,note=''){
  const cfg=rules(),token=++epoch;
  $('err').hidden=true;
- const result=await request('batch?table='+source.id,JSON.stringify({claims:answers.id,...cfg,overrides:next}));
+ const execute=edits=>request('batch?table='+source.id,JSON.stringify({claims:answers.id,...cfg,overrides:edits}));
+ const result=await execute(next);
+ const countBefore=Object.keys(next).length?(outcome?originalPass:(await execute({})).rows.filter(r=>r.status==='COMPLETE').length):null;
  if(token!==epoch)return;
  outcome=result;overrides=next;if(note)changes.push(note);
  const n=result.rows.filter(r=>r.status==='COMPLETE').length;
- $('totals').textContent=`${result.rows.length} 条答案　${n} 通过 · ${result.rows.length-n} 异常`;
+ originalPass=countBefore??n;
+ const auto=autoMode(),edited=Object.keys(next).length;
+ $('sourceTitle').textContent=auto?'支持行':'引用';
+ $('indicator').className=auto?'auto':'explicit';
+ $('indicator').textContent=auto?'仅查找支持行，未检查原引用':'已检查原引用 · '+answers.columns[cfg.citation]+'　空白引用需人工确认';
+ $('totals').textContent=`${result.rows.length} 条答案　${n} ${auto?'找到支持行':'通过'} · ${result.rows.length-n} 异常`;
+ $('counts').textContent=`${auto?'初始有支持':'原始通过'} ${originalPass}　·　人工更正 ${edited}　·　未解决 ${result.rows.length-n}`;
  $('results').hidden=false;$('save').disabled=false;$('rules').open=false;
  show();$('results').scrollIntoView({block:'nearest'})
 }

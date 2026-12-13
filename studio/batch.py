@@ -114,6 +114,42 @@ def audit(source: Table, claims: Table, *, keys: list[list[int]],
             evidence[key] = cells(src, index, source_cols)
         return index
 
+    def independent_lookup(row, group, missing_keys):
+        """Explain a missing reference without selecting an actual source row."""
+        if missing_keys:
+            return 'CLAIM_KEY_MISSING', '答案必需字段缺失：' + '、'.join(missing_keys), ()
+        if group is None:
+            return 'KEY_NOT_FOUND', '原表没有所选身份/条件的完整匹配记录。', ()
+        first = group['first']
+        if group['partial'] is not None:
+            witness = group['partial']
+            partial = src['rows'][witness]
+            names = [field(src, sv)] if _missing(partial[sv]) else []
+            if su is not None and _missing(partial[su]):
+                names.append(field(src, su))
+            return ('MEASUREMENT_MISSING', '同键原表 R' + str(witness+1) + '缺失字段：'
+                    + '、'.join(names) + '，不能支持答案。', (first, witness))
+        if group['unresolved'] is not None:
+            return ('SOURCE_VALUE_UNSUPPORTED', '同键原表字段' + field(src, sv)
+                    + '包含不支持的数字格式或精度。', (first, group['unresolved']))
+        if group['conflict'] is not None:
+            return ('GROUP_CONFLICT', '同键原表字段' + field(src, sv)
+                    + ('或' + field(src, su) if su is not None else '')
+                    + '存在冲突，不能挑选一行通过。', (first, group['conflict']))
+        original_row = src['rows'][first]
+        if _missing(row[cv]):
+            return 'CLAIM_VALUE_MISSING', '答案字段' + field(ans, cv) + '缺失。', (first,)
+        if cu is not None and _missing(row[cu]):
+            return 'CLAIM_UNIT_MISSING', '答案字段' + field(ans, cu) + '缺失。', (first,)
+        if cu is not None and row[cu] != original_row[su]:
+            return ('UNIT_MISMATCH', '答案字段' + field(ans, cu) + '应为原表单位'
+                    + _preview(original_row[su]) + '；不做单位换算。', (first,))
+        if _value(row[cv]) is None or _value(row[cv]) != group['fingerprint'][0]:
+            return ('VALUE_MISMATCH', '答案字段' + field(ans, cv) + '应精确匹配原表值'
+                    + _preview(original_row[sv]) + '。', (first,))
+        return ('MATCH', '原表 R' + str(first+1) + '可支持现有答案字段' + field(ans, cv)
+                + ('及' + field(ans, cu) if cu is not None else '') + '，可建议但尚未引用。', (first,))
+
     results = []
     for index, row in enumerate(ans['rows']):
         key = tuple(row[col] for col in claim_keys)
@@ -122,7 +158,7 @@ def audit(source: Table, claims: Table, *, keys: list[list[int]],
         original_raw = row[citation] if citation is not None else None
         original = _reference(original_raw, len(src['rows'])) if citation is not None else auto
         chosen = corrections.get(index, original)
-        result = dict(index=index, status=None, code=None, reason=None, suggestion=None,
+        result = dict(index=index, status=None, code=None, reason=None, suggestion=None, lookup=None,
                       source=chosen, original_citation=original_raw, original_source=original,
                       override=({'from': original, 'to': chosen} if index in corrections else None),
                       claim_citations=cells(ans, index, claim_cols), evidence_rows=[])
@@ -136,6 +172,15 @@ def audit(source: Table, claims: Table, *, keys: list[list[int]],
             results.append(result)
 
         missing_keys = [field(ans, col) for col in claim_keys if _missing(row[col])]
+        if citation is not None and not original_raw.strip() and chosen is None:
+            lookup, explanation, witnesses = independent_lookup(row, group, missing_keys)
+            result['lookup'] = lookup
+            if lookup == 'MATCH':
+                result['suggestion'] = auto
+            finish('INCOMPLETE', 'CITATION_INVALID',
+                   '引用缺失（字段' + field(ans, citation) + '）；按条件独立查询：' + explanation,
+                   witnesses)
+            continue
         if missing_keys:
             finish('INCOMPLETE', 'CLAIM_KEY_MISSING', '答案必需字段缺失：' + '、'.join(missing_keys))
             continue
@@ -171,7 +216,7 @@ def audit(source: Table, claims: Table, *, keys: list[list[int]],
             if su is not None and _missing(partial[su]):
                 names.append(field(src, su))
             finish('INCOMPLETE', 'GROUP_MEASUREMENT_MISSING',
-                   '同键原表行' + str(witness) + '缺失字段：' + '、'.join(names) + '；不能忽略或补造。',
+                   '同键原表 R' + str(witness+1) + '缺失字段：' + '、'.join(names) + '；不能忽略或补造。',
                    (first, witness))
             continue
         if group['unresolved'] is not None:

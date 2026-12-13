@@ -12,6 +12,8 @@
 
 [![两个版本的准确率都是 91%，怎样发现错误引用？](docs/cover.png)](#quick-start)
 
+[复现 91% 错引](docs/workflows.md#先试一次版本错引)　·　[核验自己的两张表](docs/workflows.md#原始记录和答案分别在两张表里)
+
 **Model A v1 和 v2 在测试集上都是 91%。** 如果一份报告声称 v1 得到 91%，却引用 v2 的记录，只查数值就会漏掉这个错误。打开“找出错引”，检查版本差异，再换回支持原答案的记录。
 
 - [开始使用](#quick-start) · [两张表自动匹配、筛选异常、恢复工作区](docs/workflows.md)
@@ -20,7 +22,7 @@
 
 ## Quick start
 
-Verify the evidence behind a claim. Match objects, versions and conditions before comparing a value. Studio 0.4.0 runs on your machine. The table tools require Python 3.11+ and the standard library.
+Verify the evidence behind a claim. Match objects, versions and conditions before comparing a value. Studio 0.4.1 runs on your machine. The table tools require Python 3.11+ and the standard library.
 
 ```sh
 git clone https://github.com/longevitywxz/OmniAgent.git
@@ -59,7 +61,7 @@ python -m studio.samples
 python -m studio --open
 ```
 
-Click **PDF 原文核验** to open the reader. The example opens with two human-reviewed rows. Importing a PDF instead uses a rule-based candidate extractor. Inspect the highlighted cells, correct fields, confirm the experiment binding and run the same validation core. Uploaded files stay in memory on this machine.
+Click **原文摘录** to open the reader. The example opens with two human-reviewed rows. Importing a PDF instead uses a rule-based candidate extractor. Inspect the highlighted cells, correct fields, confirm the experiment binding and run the same validation core. Uploaded files stay in memory on this machine.
 
 ## What the scientific validator checks
 
@@ -76,7 +78,7 @@ Ask for the rate without an added sacrificial agent. The [correct submission](ex
 
 The [source records](examples/real_conditions/sources/table4.json) were transcribed by hand. The mismatches are constructed tests. The host supplies the experiment assignments, the trusted task and the source snapshots. The optional workspace can extract unconfirmed candidates from selected table layouts. No live model error rate was measured.
 
-## Run in a minute
+## Scientific CLI examples
 
 ```sh
 git clone https://github.com/longevitywxz/OmniAgent.git

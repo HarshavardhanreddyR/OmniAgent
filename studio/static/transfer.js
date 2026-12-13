@@ -63,20 +63,26 @@ function md(s){return esc(s).replace(/[\\|*_~\u0060\[\]]/g,'\\$&').replace(/\r?\
 action('export',()=>{
  const format=$('format').value;
  const prefix='omniagent-report.';
- const scope=$('filter').selectedOptions[0].textContent+' / '+$('search').value+'　'+visible.length+' / '+outcome.rows.length+' 条';
+ const full=$('scope').value==='all';
+ const selection=full?outcome.rows:visible;
+ const scope=(full?'完整报告':$('filter').selectedOptions[0].textContent+' / '+$('search').value)+'　'+selection.length+' / '+outcome.rows.length+' 条';
  const meta=['原表 '+source.name+'　SHA-256 '+source.sha,'答案 '+answers.name+'　SHA-256 '+answers.sha,
- ruleText(),'导出范围 '+scope,'按表内已选字段比对，未核实来源真实性。补查 0 次。'];
- const header=['答案行','内容','原始引用','实际引用','判定','原因','依据','建议'];
- const data=visible.map(r=>[r.index+1,describe(r),r.original_citation??rowName(r.original_source),rowName(r.source),labels[category(r)],r.reason,evidence(r),
+ ruleText(),$('indicator').textContent,'全表 '+$('counts').textContent,'导出范围 '+scope,'按表内已选字段比对，未核实来源真实性。补查 0 次。'];
+ const header=['答案行','内容','原始引用',autoMode()?'支持行':'实际引用','判定','原因','依据','建议'];
+ const data=selection.map(r=>[r.index+1,describe(r),autoMode()?'未核验':r.original_citation,rowName(r.source),labelFor(r),r.reason,evidence(r),
  r.suggestion===null?'':rowName(r.suggestion)]);
  if(format==='json'){
-   const ids=new Set(visible.flatMap(r=>r.evidence_rows.map(String)));
+   const ids=new Set(selection.flatMap(r=>r.evidence_rows.map(String)));
    const evidence=Object.fromEntries(Object.entries(outcome.evidence).filter(([id])=>ids.has(id)));
-   const overrides=Object.fromEntries(visible.filter(r=>r.override).map(r=>[r.index,r.source]));
-   return saveAs(prefix+format,JSON.stringify({...outcome,task:{...outcome.task,overrides},rows:visible,evidence,meta},null,2))
+   const overrides=Object.fromEntries(selection.filter(r=>r.override).map(r=>[r.index,r.source]));
+   return saveAs(prefix+format,JSON.stringify({...outcome,task:{...outcome.task,overrides},rows:selection,evidence,meta},null,2))
  }
  if(format==='csv'){
-  const records=[[...header,'原表摘要','答案表摘要','规则'],...data.map(row=>[...row,source.sha,answers.sha,meta[2]])];
+  const extra=['原表摘要','答案表摘要','规则','核验模式','全表统计','导出范围'];
+  const values=[source.sha,answers.sha,meta[2],meta[3],meta[4],scope];
+  // Preserve a zero-record CSV with its audit scope, without inventing a result row.
+  const titles=data.length?extra:extra.map((name,i)=>name+' · '+values[i]);
+  const records=[[...header,...titles],...data.map(row=>[...row,...values])];
   return saveAs(prefix+format,'\ufeff'+records.map(row=>row.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8')
  }
  if(format==='md'){
