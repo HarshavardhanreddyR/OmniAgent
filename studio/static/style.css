@@ -136,3 +136,8 @@ pre{white-space:pre-wrap;word-break:break-all;background:#f3f5fa;max-height:300p
 }
 @media(max-width:1090px){#demo{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.loader{animation:none}}
+
+.back{color:var(--accent);text-decoration:none;font-size:14px;font-weight:600}
+.cliprow{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.cliprow>div{flex:1}.cliprow button{flex:none}
+@media(max-width:1020px){nav{padding:0 10px;gap:10px}nav button:not(.icon){font-size:13px}nav button svg{display:none}}

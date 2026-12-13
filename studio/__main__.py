@@ -10,6 +10,7 @@ from threading import RLock, Timer
 from urllib.parse import parse_qs, unquote, urlsplit
 import webbrowser
 
+from . import scenarios
 from .pdf import MAX_BYTES, locate, render
 from .review import Workspace, ROOT
 
@@ -62,9 +63,11 @@ class Handler(BaseHTTPRequestHandler):
         path=url.path
         args={k:v[0] for k,v in parse_qs(url.query).items()}
         post=self.command=='POST'
-        if not post and path in ('/','/app.js','/style.css','/mark.svg'):
-            item=STATIC/('index.html' if path=='/' else path[1:])
+        if not post and path in ('/','/paper','/tables.js','/tables.css','/capture.js','/app.js','/style.css','/mark.svg'):
+            item=STATIC/({'/':'tables.html','/paper':'index.html'}.get(path,path[1:]))
             return self.send(item.read_bytes(),{'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'}[item.suffix]+'; charset=utf-8')
+        if not post and path=='/api/catalog':
+            return self.send(list(scenarios.CASES.values()))
         if path=='/api/ready':
             return self.send(dict(ok=True,demo=(self.server.data/'kutorglo.pdf').is_file(),version='0.3.0',
                                   app='OmniAgent Studio', instance=sha256(str(ROOT.resolve()).encode()).hexdigest()[:16]))
@@ -75,6 +78,8 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError('文件超过 32 MB。')
         raw=self.rfile.read(size) if post else b''
         name=unquote(self.headers.get('X-Pdf-Name','document.pdf'))[:160]
+        if post and path.startswith('/api/table/'):
+            return self.send(scenarios.handle(path[11:],args,raw,name,SESSIONS))
         if post and path=='/api/demo':
             source=self.server.data/'kutorglo.pdf'
             if not source.exists():

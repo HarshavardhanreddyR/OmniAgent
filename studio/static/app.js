@@ -191,10 +191,12 @@ async function check(){
 function draw(){
  $('count').textContent=runs.length;
  $('showCheck').classList.toggle('active',tab==='check');$('showTrace').classList.toggle('active',tab==='history');
+ $('capture').classList.toggle('active',tab==='capture');
  for(const id of ['add','save','restore','find','prev','next','docs','page','fit','minus','plus','percent']){
    if(!work)$(id).disabled=true;else if(id!=='prev'&&id!=='next')$(id).disabled=false
  }
  if(!work){panel.innerHTML='<div class="empty">打开示例论文，或导入带文字层的 PDF。</div>';return}
+ if(tab==='capture'){drawCapture();return}
  if(tab==='history'){historyPanel();return}
  if(editing){editor();return}
  if(!row){
@@ -332,6 +334,7 @@ sheet.onpointerup=e=>{
  stopMark();
  job('正在读取标注…',async()=>{
    const s=(await api('snippet',a)).text;
+   if(tab==='capture'){acceptClip(k,a,s);return}
    if(!editing)return;
    editing.anchors[k]=a;
    if(k==='rate')editing.rate=s.replace(/,/g,'').match(/\d+(?:\.\d+)?/)?.[0]||'';

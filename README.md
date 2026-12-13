@@ -1,12 +1,28 @@
 # OmniAgent
 
-**Check whether a scientific answer is supported by one experiment.**
+**Check whether a claim and its evidence refer to the same record.**
+
+核对一个答案是否来自同一对象、同一条件和同一版本。支持 CSV、TSV、PDF 原文框选与科研实验核验。
 
 Python 3.11+ · Standard-library core · Optional PDF workspace · [Apache-2.0](LICENSE) · [中文说明](#中文说明)
 
-## Local document workspace
+## OmniAgent Studio 0.3.0
 
-**本地工作台**　Windows 完整解压后双击 [启动工作台.cmd](启动工作台.cmd)。查看[三分钟演示与操作说明](docs/演示指南.md)及[开发实验记录](docs/实验记录-工作台.md)。
+Run the local app from the repository root with Python 3.11+. The table workspace needs only the standard library.
+
+```sh
+python -m studio --open
+```
+
+Start with [27 examples](docs/scenarios.md), or import a UTF-8 CSV or TSV. Choose the target row, value and optional unit columns. Swap the evidence row to inspect the mismatched conditions. Hide one condition to compare zero calls with one actual reread. Download a JSON record with original cells and a SHA-256 digest.
+
+**中文快速体验**　在项目目录运行上面的命令，选择“软件工程”，点击“跨组误拼”并运行核验。还可以选取任意带文本层的 PDF，进入“通用摘录”，框选原文生成表格。详见[跨领域指南与来源](docs/scenarios.md)和[表格接口](docs/table-contract.md)。
+
+![Studio showing how a test result from a different commit is rejected](docs/studio.png)
+
+## Optional PDF workspace
+
+**本地工作台**　Windows 安装下方 PDF 依赖后，完整解压项目并双击 [启动工作台.cmd](启动工作台.cmd)。查看[三分钟演示与操作说明](docs/演示指南.md)及[开发实验记录](docs/实验记录-工作台.md)。
 
 To try the PDF workspace in an isolated Python environment, install the optional dependencies, fetch the example paper and supplement once, then start the local app. Skip the download to work only with your own files.
 
@@ -16,9 +32,9 @@ python -m studio.samples
 python -m studio --open
 ```
 
-The example opens with two human-reviewed rows. Importing a PDF instead uses a rule-based candidate extractor. Inspect the highlighted cells, correct fields, confirm the experiment binding and run the same validation core. Uploaded files stay in memory on this machine.
+Click **PDF 原文核验** to open the reader. The example opens with two human-reviewed rows. Importing a PDF instead uses a rule-based candidate extractor. Inspect the highlighted cells, correct fields, confirm the experiment binding and run the same validation core. Uploaded files stay in memory on this machine.
 
-## What the validator checks
+## What the scientific validator checks
 
 The same material can appear in several experiments. A model can cite a real measurement and a real condition yet attach the measurement to the wrong experiment. OmniAgent checks their relationship before accepting a structured answer.
 
@@ -99,9 +115,9 @@ The scorer checks the selected experiment, submitted values, detailed citations 
 
 ## 中文说明
 
-OmniAgent 检查科研助手提交的数值、条件和引用能否共同指向同一次实验。当前版本支持一个样品下的单组存在性查询，字段包括产氢速率、光源和是否外加牺牲剂。上面的命令可以在离线环境复现跨组误拼、答案篡改和有限预算补查。
+工作台支持跨领域表格与人工 PDF 摘录。科研命令行核心检查数值、条件和引用能否共同指向同一次实验，支持一个样品下的单组存在性查询，字段包括产氢速率、光源和是否外加牺牲剂。上面的命令可以在离线环境复现跨组误拼、答案篡改和有限预算补查。
 
-接入时由宿主锁定任务并提供可信结构化来源。实验归属需要事先确认，校验器无法替代原文标注。评测使用合成开发题，真实论文只用于人工转录示例。
+接入时由宿主锁定任务并提供可信结构化来源。实验归属需要事先确认，校验器无法替代原文标注。命令行策略评测使用合成开发题。另有真实 PDF 开发测试与表格的受控反例，三者分开报告。
 
 - [接口、数据格式和数值精度](docs/API.md)
 - [补查策略、执行轨迹与独立评分](docs/RUNNER.md)
@@ -113,4 +129,4 @@ To report a mismatch, include a minimal shareable task, source records, the cand
 
 ## License
 
-The code and original project materials are available under the [Apache License 2.0](LICENSE). Referenced publications retain their original terms. The repository includes manually transcribed facts and source links, with no paper PDFs.
+The code and original project materials are available under the [Apache License 2.0](LICENSE). Referenced publications retain their original terms. The repository does not redistribute paper PDFs. The [seven public table excerpts](docs/scenarios.md#sources) retain their respective terms.

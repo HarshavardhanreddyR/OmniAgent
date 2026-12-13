@@ -60,7 +60,7 @@ with sync_playwright() as pw:
         idle()
         expect(q('#loc-'+field)).to_be_visible()
 
-    page.goto(f'http://127.0.0.1:{args.port}/',wait_until='networkidle',timeout=45000)
+    page.goto(f'http://127.0.0.1:{args.port}/paper',wait_until='networkidle',timeout=45000)
     idle()
     expect(q('#report .tag')).to_have_text('COMPLETE')
     shot('01-reviewed')

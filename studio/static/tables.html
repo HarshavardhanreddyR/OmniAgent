@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OmniAgent · 跨领域核验工作台</title>
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/tables.css">
+<script defer src="/tables.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="/mark.svg" alt="">OmniAgent</div><h1>跨领域核验工作台</h1>
+  <span class="local"><i></i>本地运行</span>
+  <a href="/paper" target="_blank">PDF 原文核验 ↗</a>
+  <button id="upload">导入表格</button><button class="primary" id="export" disabled>导出记录</button>
+  <input hidden type="file" id="file" accept=".csv,.tsv">
+</header>
+<main>
+ <section class="reader">
+  <div class="document">
+    <div class="docname"><small>场景库　/　可切换领域</small>
+      <select id="cases" aria-label="切换领域"></select></div>
+    <span id="kind"></span><button id="template">下载样表</button>
+  </div>
+  <div id="presets"></div>
+  <div class="question"><h2 id="question">正在读取本地表格…</h2><p id="source"></p></div>
+  <div id="grid" tabindex="0"></div>
+  <div class="between pagination"><small id="stats"></small><button id="prev">上一页</button><button id="next">下一页</button></div>
+  <div class="mapping">
+    <label>核验的值<select id="value"></select></label>
+    <label>单位列<select id="unit"></select></label>
+  </div>
+  <div class="footnote" id="keys"></div>
+  <div class="footnote">支持 UTF-8 CSV / TSV，最多 1 MB、2,000 行、32 列。仅在本机处理，切换表格前请导出。</div>
+ </section>
+ <section class="review">
+  <nav><button class="active" id="show">证据核验</button><button id="history">运行轨迹 <span id="count">0</span></button></nav>
+  <div id="form">
+   <div id="modes"><button data-mode="same">同组核对</button><button data-mode="mixed">跨组误拼</button><button data-mode="gap">缺项补查</button></div>
+   <div class="mapping"><label>目标记录<select id="target"></select></label>
+     <label>取值证据<select id="evidence"></select></label></div>
+   <div id="compare"></div>
+   <div id="gap" class="mapping" hidden><label>暂时隐藏<select id="hiddenCol"></select></label><label>允许补查<select id="budget"><option value="0">0 次</option><option value="1">1 次</option></select></label></div>
+   <label class="answer">提交值<span><input id="claim" maxlength="4096" spellcheck="false"><b id="suffix"></b></span></label>
+   <div id="report" aria-live="polite"></div>
+   <button id="run" class="primary full" disabled>运行核验</button>
+   <small>只检查已选表格内的归属与原值。请自行确认数据真实性和列的含义。</small>
+  </div>
+  <div id="log" hidden></div>
+ </section>
+</main>
+<div id="toast" role="alert" hidden></div>
+</body></html>

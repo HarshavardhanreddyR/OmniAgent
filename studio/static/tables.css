@@ -1,0 +1,36 @@
+a{color:var(--accent);text-decoration:none;font-weight:550}a:hover{text-decoration:underline}
+.reader{overflow:auto}.reader>*{flex:none}#form,#log{padding:20px 23px;overflow:auto;min-height:0}
+#form{display:flex;flex-direction:column;gap:15px}#form>*{flex:none}
+#cases{padding:0 24px 0 0;border:none;font-weight:680;font-size:20px;max-width:100%;height:29px}
+#kind,#presets .picked{color:#4d44b7;background:#eeedff}#kind{font-size:12px;padding:5px 9px;border-radius:6px;white-space:nowrap}
+#presets{display:flex;gap:6px;padding:6px 20px 14px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+#presets button,#template,.pagination button{height:30px;font-size:13px;font-weight:500;padding:0 10px}
+#presets button{border-radius:20px}
+.question{padding:20px 22px 15px}.question h2{font-size:17px;line-height:1.55}.question p{color:var(--muted);font-size:12px;line-height:1.6;margin:6px 0 0;overflow-wrap:anywhere}
+#grid{margin:0 20px;overflow:auto;flex:1 0 214px;min-height:214px;border-radius:10px;border:1px solid var(--line)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;line-height:1.5;text-align:left}
+td,th{padding:13px 14px;border-bottom:1px solid #e8ebf2;white-space:pre-wrap;max-width:285px;overflow-wrap:anywhere;min-width:72px}
+th{font-size:12px;background:#f6f8fb;color:#61708b;position:sticky;top:0;z-index:1;font-weight:600}
+td:first-child,th:first-child{width:72px;white-space:nowrap}td:first-child{font-size:12px;color:#616e84}td button{height:26px;padding:0 7px;font-size:12px;border-radius:5px;color:var(--accent)}
+tr.target td,tr.target td:first-child{color:#4037ac;background:#efeeff;font-weight:600}tr.evidence td{background:#fff4e2;color:#85520d}td.measure{font-weight:680}
+tr:hover td{box-shadow:inset 0 -2px 0 #c1b9f6}tr.target td:first-child{border-left:3px solid var(--accent)}
+.pagination{padding:10px 20px 12px;gap:6px}.pagination small{margin-right:auto}
+.mapping{display:grid;grid-template-columns:1fr 1fr;gap:12px}.reader .mapping{padding:14px 20px 4px;border-top:1px solid var(--line)}
+label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:570;min-width:0}
+label select,input{width:100%;font-weight:450;font-size:14px}
+.footnote{padding:6px 20px;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}.footnote:last-child{padding-bottom:15px}
+#modes{display:grid;grid-template-columns:repeat(3,1fr);background:#f1f3f9;border-radius:10px;padding:4px}
+#modes button{background:transparent;color:#586782;border:0;padding:0 5px}
+#modes .active{color:var(--accent);background:white;box-shadow:0 1px 4px #33386620}
+#compare{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pair{display:grid;grid-template-columns:1fr 1.4fr 1.4fr;gap:10px;font-size:13px;overflow-wrap:anywhere;line-height:1.5;padding:10px 13px}
+.pair+.pair{border-top:1px solid var(--line)}.pair:first-child{color:var(--muted);background:#f7f8fb;font-size:12px}.pair b{font-weight:550}.different{background:#fff4e2;color:#844713}.metric{color:var(--accent);font-weight:600}
+.answer span{display:flex;align-items:center;gap:8px}.answer input{flex:1;font-size:16px}.answer b{font-weight:500;color:var(--muted);max-width:42%;overflow-wrap:anywhere}
+#report:empty{display:none}#report .verdict{display:block}#report .tag{white-space:normal;word-break:break-all}
+#report .between{gap:5px;flex-wrap:wrap}
+#log details{border-bottom:1px solid var(--line);padding:8px 0 14px;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+#log summary{font-size:14px;font-weight:600}
+#toast{pointer-events:none}
+@media(max-width:1090px){header a{margin-left:auto}#form{padding:12px;gap:12px}#grid{margin:0 12px}td,th{padding:10px 9px}}
+@media(max-width:800px){.reader{height:auto}#form,#log{overflow:visible}header a{font-size:12px}#grid{flex:none;max-height:340px}.document{height:68px}.question{padding:12px}.pair{padding:8px}#presets{padding:4px 12px 10px}#cases{font-size:16px}#kind{font-size:11px}}
+@media(max-height:820px){#form{gap:9px;padding:12px 16px}.pair{padding:7px 10px}.question{padding:10px 18px}td,th{padding:8px 10px}#presets{padding-bottom:9px}}

@@ -1,0 +1,226 @@
+[
+  {
+    "key": "co2-ppm",
+    "name": "大气观测",
+    "topic": "公开摘录",
+    "question": "核对茂纳洛亚观测站指定月份的 CO₂ 月均浓度。",
+    "ref": {
+      "url": "https://github.com/datasets/co2-ppm/blob/main/data/co2-mm-mlo.csv",
+      "credit": "NOAA Global Monitoring Laboratory",
+      "license": "US-PD",
+      "sha": "b70f81f663e593734d098dd6b50b03b5e1797262dd0758f409c35629d4a9b68d"
+    }
+  },
+  {
+    "key": "population",
+    "name": "人口统计",
+    "topic": "公开摘录",
+    "question": "核对同一经济体在指定年份的总人口。",
+    "ref": {
+      "url": "https://github.com/datasets/population/blob/main/data/population.csv",
+      "credit": "World Bank · WDI SP.POP.TOTL",
+      "license": "World Bank CC BY 4.0 · 数据包 PDDL",
+      "sha": "6d7c008acfdb28e920e268b10a15e64839d4308c3e24d767e84635e5a5e895f6"
+    }
+  },
+  {
+    "key": "airport-codes",
+    "name": "航空交通",
+    "topic": "公开摘录",
+    "question": "核对机场的海拔，留意同一城市的不同机场。",
+    "ref": {
+      "url": "https://github.com/datasets/airport-codes/blob/main/data/airport-codes.csv",
+      "credit": "OurAirports",
+      "license": "ODC-PDDL-1.0",
+      "sha": "9c75eb3cc8d15412880aaef7ac73e66f7e5a9957b985a9aaa6bc507dcb27fcd2"
+    }
+  },
+  {
+    "key": "gdp",
+    "name": "宏观经济",
+    "topic": "公开摘录",
+    "question": "核对指定经济体的当年价 GDP，保留源表舍入精度。",
+    "ref": {
+      "url": "https://github.com/datasets/gdp/blob/main/data/top-economies.csv",
+      "credit": "World Bank · WDI NY.GDP.MKTP.CD / OECD · datasets",
+      "license": "CC-BY-4.0",
+      "sha": "526d4dcb9aa9d901dcb35e9ef0c0ce2dc719f384efea1a7c75fc73af5b03de6d"
+    }
+  },
+  {
+    "key": "global-temp",
+    "name": "气候研究",
+    "topic": "公开摘录",
+    "question": "核对气温距平，区分两条序列各自的基准期。",
+    "ref": {
+      "url": "https://github.com/datasets/global-temp/blob/main/data/annual.csv",
+      "credit": "NASA GISTEMP / Met Office HadCRUT5 · datasets",
+      "license": "CC-BY-4.0",
+      "sha": "c57597805dab116f3156c627818b57f43f3eeccddcb33c222fe852e4472f0f8e"
+    }
+  },
+  {
+    "key": "seismic",
+    "name": "地震观测",
+    "topic": "公开摘录",
+    "question": "按事件编号和 UTC 时刻核对目录中的震源深度。",
+    "ref": {
+      "credit": "U.S. Geological Survey · ComCat",
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2020-01-01&endtime=2020-02-01&minmagnitude=6&orderby=time-asc",
+      "license": "USGS public domain",
+      "sha": "1a232f150bee24683990eb5fe3a4831ba38b4c049946c434d3a9c12d9fa0dda8"
+    }
+  },
+  {
+    "key": "oil-prices",
+    "name": "能源市场",
+    "topic": "公开摘录",
+    "question": "核对同一基准原油的日度现货价格。",
+    "ref": {
+      "url": "https://github.com/datasets/oil-prices/blob/main/data/brent-daily.csv",
+      "credit": "U.S. EIA · Europe Brent FOB",
+      "license": "ODC-PDDL-1.0",
+      "sha": "7a1ae174d57ffacedb9fe245f52713354947c623f255df7bd002ef4379719562"
+    }
+  },
+  {
+    "key": "ci",
+    "name": "软件工程",
+    "topic": "构造示例",
+    "question": "不能用旧提交的通过记录证明新补丁通过。",
+    "ref": null
+  },
+  {
+    "key": "ml",
+    "name": "机器学习",
+    "topic": "构造示例",
+    "question": "核对同一版本在指定数据切分上的准确率。",
+    "ref": null
+  },
+  {
+    "key": "experiment",
+    "name": "产品分析",
+    "topic": "构造示例",
+    "question": "核对同一实验组的转化率，分清留存窗口。",
+    "ref": null
+  },
+  {
+    "key": "insurance",
+    "name": "保险条款",
+    "topic": "构造示例",
+    "question": "区分条款版本和适用人群。",
+    "ref": null
+  },
+  {
+    "key": "retail",
+    "name": "零售运营",
+    "topic": "构造示例",
+    "question": "核对门店季度口径，区分零销售与缺报。",
+    "ref": null
+  },
+  {
+    "key": "account",
+    "name": "企业财务",
+    "topic": "构造示例",
+    "question": "核对报表主体与合并口径。",
+    "ref": null
+  },
+  {
+    "key": "health",
+    "name": "医院运营",
+    "topic": "构造示例",
+    "question": "核对同一院区不同班次的排队统计。",
+    "ref": null
+  },
+  {
+    "key": "school",
+    "name": "教育评估",
+    "topic": "构造示例",
+    "question": "核对同年级同一学期的到课率。",
+    "ref": null
+  },
+  {
+    "key": "logistics",
+    "name": "物流配送",
+    "topic": "构造示例",
+    "question": "区分同一路线不同服务等级。",
+    "ref": null
+  },
+  {
+    "key": "factory",
+    "name": "制造质检",
+    "topic": "构造示例",
+    "question": "防止把返工后的合格率填到初检。",
+    "ref": null
+  },
+  {
+    "key": "farm",
+    "name": "农业生产",
+    "topic": "构造示例",
+    "question": "按地块和季节核对产量。",
+    "ref": null
+  },
+  {
+    "key": "city",
+    "name": "城市交通",
+    "topic": "构造示例",
+    "question": "区分相同线路的高峰和平峰客流。",
+    "ref": null
+  },
+  {
+    "key": "sport",
+    "name": "体育赛事",
+    "topic": "构造示例",
+    "question": "核对同一选手预赛和决赛的成绩。",
+    "ref": null
+  },
+  {
+    "key": "cloud",
+    "name": "云服务",
+    "topic": "构造示例",
+    "question": "核对指定区域的尾延迟。",
+    "ref": null
+  },
+  {
+    "key": "policy",
+    "name": "公共服务",
+    "topic": "构造示例",
+    "question": "区分旧版与新版服务承诺。",
+    "ref": null
+  },
+  {
+    "key": "power",
+    "name": "电力运维",
+    "topic": "构造示例",
+    "question": "核对同一站点在不同时段的读数。",
+    "ref": null
+  },
+  {
+    "key": "housing",
+    "name": "建筑工程",
+    "topic": "构造示例",
+    "question": "区分套内面积与建筑面积。",
+    "ref": null
+  },
+  {
+    "key": "law",
+    "name": "合同管理",
+    "topic": "构造示例",
+    "question": "核对补充协议更新后的交付地点。",
+    "ref": null
+  },
+  {
+    "key": "survey",
+    "name": "社会调查",
+    "topic": "构造示例",
+    "question": "区分加权前和筛选后的样本。",
+    "ref": null
+  },
+  {
+    "key": "archive",
+    "name": "档案与出版",
+    "topic": "构造示例",
+    "question": "区分不同版本的引用位置。",
+    "ref": null
+  }
+]
