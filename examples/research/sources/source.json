@@ -1,0 +1,34 @@
+{
+  "paper": "P1",
+  "revision": "v1",
+  "source_revision": "SI-v2",
+  "records": [
+    {
+      "locator": "table1/row1/rate",
+      "sample": "X",
+      "experiment": "A",
+      "field": "rate",
+      "value": "10",
+      "unit": "umol/h",
+      "status": "active"
+    },
+    {
+      "locator": "table1/row1/light",
+      "sample": "X",
+      "experiment": "A",
+      "field": "light",
+      "value": "visible",
+      "unit": null,
+      "status": "active"
+    },
+    {
+      "locator": "table1/row1/donor_added",
+      "sample": "X",
+      "experiment": "A",
+      "field": "donor_added",
+      "value": false,
+      "unit": null,
+      "status": "active"
+    }
+  ]
+}

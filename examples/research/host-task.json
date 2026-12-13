@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "task_id": "R001",
+  "domain": "research",
+  "scope": {
+    "paper": "P1",
+    "revision": "v1",
+    "sample": "X"
+  },
+  "group_by": [
+    "paper",
+    "revision",
+    "sample",
+    "experiment"
+  ],
+  "required": [
+    "rate",
+    "light",
+    "donor_added"
+  ],
+  "filters": {
+    "donor_added": false
+  },
+  "validators": {
+    "rate": "rate_v1",
+    "light": "text_v1",
+    "donor_added": "explicit_bool_v1"
+  },
+  "allowed_tools": [
+    "read_structured"
+  ],
+  "budget": {
+    "calls": 3,
+    "cost_units": 6,
+    "timeout_ms": 30000
+  }
+}

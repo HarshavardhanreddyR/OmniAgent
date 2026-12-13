@@ -1,0 +1,62 @@
+{
+  "paper": "PMC10414019",
+  "revision": "published-2023",
+  "source_revision": "manual-transcription-2026-12-13-v1",
+  "uri": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10414019/",
+  "records": [
+    {
+      "locator": "table4-entry1/rate",
+      "sample": "m-TiO2 calcined 550C 3h",
+      "experiment": "table4-entry1",
+      "field": "rate",
+      "value": "28",
+      "unit": "umol/g/h",
+      "status": "active"
+    },
+    {
+      "locator": "table4-entry1/light",
+      "sample": "m-TiO2 calcined 550C 3h",
+      "experiment": "table4-entry1",
+      "field": "light",
+      "value": "solar simulator, AM 1.5 filter",
+      "unit": null,
+      "status": "active"
+    },
+    {
+      "locator": "table4-entry1/donor_added",
+      "sample": "m-TiO2 calcined 550C 3h",
+      "experiment": "table4-entry1",
+      "field": "donor_added",
+      "value": false,
+      "unit": null,
+      "status": "active"
+    },
+    {
+      "locator": "table4-entry3/rate",
+      "sample": "m-TiO2 calcined 550C 3h",
+      "experiment": "table4-entry3",
+      "field": "rate",
+      "value": "335",
+      "unit": "umol/g/h",
+      "status": "active"
+    },
+    {
+      "locator": "table4-entry3/light",
+      "sample": "m-TiO2 calcined 550C 3h",
+      "experiment": "table4-entry3",
+      "field": "light",
+      "value": "solar simulator, AM 1.5 filter",
+      "unit": null,
+      "status": "active"
+    },
+    {
+      "locator": "table4-entry3/donor_added",
+      "sample": "m-TiO2 calcined 550C 3h",
+      "experiment": "table4-entry3",
+      "field": "donor_added",
+      "value": true,
+      "unit": null,
+      "status": "active"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "task": {
+    "schema": 1,
+    "task_id": "R001",
+    "domain": "research",
+    "scope": {
+      "paper": "P1",
+      "revision": "v1",
+      "sample": "X"
+    },
+    "group_by": [
+      "paper",
+      "revision",
+      "sample",
+      "experiment"
+    ],
+    "required": [
+      "rate",
+      "light",
+      "donor_added"
+    ],
+    "filters": {
+      "donor_added": false
+    },
+    "validators": {
+      "rate": "rate_v1",
+      "light": "text_v1",
+      "donor_added": "explicit_bool_v1"
+    },
+    "allowed_tools": [
+      "read_structured"
+    ],
+    "budget": {
+      "calls": 3,
+      "cost_units": 6,
+      "timeout_ms": 30000
+    }
+  },
+  "bindings": [
+    {
+      "bid": "b0",
+      "receipt_id": "source",
+      "locator": "table1/row1/rate",
+      "group": {
+        "paper": "P1",
+        "revision": "v1",
+        "sample": "X",
+        "experiment": "A"
+      }
+    },
+    {
+      "bid": "b1",
+      "receipt_id": "source",
+      "locator": "table1/row1/light",
+      "group": {
+        "paper": "P1",
+        "revision": "v1",
+        "sample": "X",
+        "experiment": "A"
+      }
+    },
+    {
+      "bid": "b2",
+      "receipt_id": "source",
+      "locator": "table1/row1/donor_added",
+      "group": {
+        "paper": "P1",
+        "revision": "v1",
+        "sample": "X",
+        "experiment": "A"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "eid": "e0",
+      "receipt_id": "source",
+      "locator": "table1/row1/rate",
+      "binding_ids": [
+        "b0"
+      ],
+      "field": "rate",
+      "raw": "10",
+      "normalized": "10",
+      "unit": "umol/h",
+      "status": "active"
+    },
+    {
+      "eid": "e1",
+      "receipt_id": "source",
+      "locator": "table1/row1/light",
+      "binding_ids": [
+        "b1"
+      ],
+      "field": "light",
+      "raw": "visible",
+      "normalized": "visible",
+      "unit": null,
+      "status": "active"
+    }
+  ]
+}

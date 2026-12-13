@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "task_id": "OA-01B-Table4",
+  "domain": "research",
+  "scope": {
+    "paper": "PMC10414019",
+    "revision": "published-2023",
+    "sample": "m-TiO2 calcined 550C 3h"
+  },
+  "group_by": [
+    "paper",
+    "revision",
+    "sample",
+    "experiment"
+  ],
+  "required": [
+    "rate",
+    "light",
+    "donor_added"
+  ],
+  "filters": {
+    "donor_added": false
+  },
+  "validators": {
+    "rate": "rate_v1",
+    "light": "text_v1",
+    "donor_added": "explicit_bool_v1"
+  },
+  "allowed_tools": [
+    "read_structured"
+  ],
+  "budget": {
+    "calls": 3,
+    "cost_units": 6,
+    "timeout_ms": 30000
+  }
+}

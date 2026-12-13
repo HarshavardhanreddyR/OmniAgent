@@ -1,0 +1,57 @@
+{
+  "q7": {
+    "status": "ok",
+    "payload": {
+      "sources": {
+        "extra": {
+          "paper": "P1",
+          "revision": "v1",
+          "source_revision": "SI-v2",
+          "records": [
+            {
+              "locator": "table1/row1/donor_added",
+              "sample": "X",
+              "experiment": "A",
+              "field": "donor_added",
+              "value": false,
+              "unit": null,
+              "status": "active"
+            }
+          ]
+        }
+      },
+      "bindings": [
+        {
+          "bid": "b3",
+          "receipt_id": "extra",
+          "locator": "table1/row1/donor_added",
+          "group": {
+            "paper": "P1",
+            "revision": "v1",
+            "sample": "X",
+            "experiment": "A"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "eid": "e3",
+          "receipt_id": "extra",
+          "locator": "table1/row1/donor_added",
+          "binding_ids": [
+            "b3"
+          ],
+          "field": "donor_added",
+          "raw": false,
+          "normalized": false,
+          "unit": null,
+          "status": "active"
+        }
+      ]
+    }
+  },
+  "q2": {
+    "status": "ok",
+    "payload": {}
+  }
+}

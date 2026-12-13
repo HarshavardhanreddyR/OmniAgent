@@ -1,0 +1,187 @@
+{
+  "task": {
+    "schema": 1,
+    "task_id": "OA-01B-Table4",
+    "domain": "research",
+    "scope": {
+      "paper": "PMC10414019",
+      "revision": "published-2023",
+      "sample": "m-TiO2 calcined 550C 3h"
+    },
+    "group_by": [
+      "paper",
+      "revision",
+      "sample",
+      "experiment"
+    ],
+    "required": [
+      "rate",
+      "light",
+      "donor_added"
+    ],
+    "filters": {
+      "donor_added": false
+    },
+    "validators": {
+      "rate": "rate_v1",
+      "light": "text_v1",
+      "donor_added": "explicit_bool_v1"
+    },
+    "allowed_tools": [
+      "read_structured"
+    ],
+    "budget": {
+      "calls": 3,
+      "cost_units": 6,
+      "timeout_ms": 30000
+    }
+  },
+  "bindings": [
+    {
+      "bid": "b0-rate",
+      "receipt_id": "table4",
+      "locator": "table4-entry1/rate",
+      "group": {
+        "paper": "PMC10414019",
+        "revision": "published-2023",
+        "sample": "m-TiO2 calcined 550C 3h",
+        "experiment": "table4-entry1"
+      }
+    },
+    {
+      "bid": "b0-light",
+      "receipt_id": "table4",
+      "locator": "table4-entry1/light",
+      "group": {
+        "paper": "PMC10414019",
+        "revision": "published-2023",
+        "sample": "m-TiO2 calcined 550C 3h",
+        "experiment": "table4-entry1"
+      }
+    },
+    {
+      "bid": "b0-donor_added",
+      "receipt_id": "table4",
+      "locator": "table4-entry1/donor_added",
+      "group": {
+        "paper": "PMC10414019",
+        "revision": "published-2023",
+        "sample": "m-TiO2 calcined 550C 3h",
+        "experiment": "table4-entry1"
+      }
+    },
+    {
+      "bid": "b1-rate",
+      "receipt_id": "table4",
+      "locator": "table4-entry3/rate",
+      "group": {
+        "paper": "PMC10414019",
+        "revision": "published-2023",
+        "sample": "m-TiO2 calcined 550C 3h",
+        "experiment": "table4-entry3"
+      }
+    },
+    {
+      "bid": "b1-light",
+      "receipt_id": "table4",
+      "locator": "table4-entry3/light",
+      "group": {
+        "paper": "PMC10414019",
+        "revision": "published-2023",
+        "sample": "m-TiO2 calcined 550C 3h",
+        "experiment": "table4-entry3"
+      }
+    },
+    {
+      "bid": "b1-donor_added",
+      "receipt_id": "table4",
+      "locator": "table4-entry3/donor_added",
+      "group": {
+        "paper": "PMC10414019",
+        "revision": "published-2023",
+        "sample": "m-TiO2 calcined 550C 3h",
+        "experiment": "table4-entry3"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "eid": "e0-rate",
+      "receipt_id": "table4",
+      "locator": "table4-entry1/rate",
+      "binding_ids": [
+        "b0-rate"
+      ],
+      "field": "rate",
+      "raw": "28",
+      "normalized": "28",
+      "unit": "umol/g/h",
+      "status": "active"
+    },
+    {
+      "eid": "e0-light",
+      "receipt_id": "table4",
+      "locator": "table4-entry1/light",
+      "binding_ids": [
+        "b0-light"
+      ],
+      "field": "light",
+      "raw": "solar simulator, AM 1.5 filter",
+      "normalized": "solar simulator, AM 1.5 filter",
+      "unit": null,
+      "status": "active"
+    },
+    {
+      "eid": "e0-donor_added",
+      "receipt_id": "table4",
+      "locator": "table4-entry1/donor_added",
+      "binding_ids": [
+        "b0-donor_added"
+      ],
+      "field": "donor_added",
+      "raw": false,
+      "normalized": false,
+      "unit": null,
+      "status": "active"
+    },
+    {
+      "eid": "e1-rate",
+      "receipt_id": "table4",
+      "locator": "table4-entry3/rate",
+      "binding_ids": [
+        "b1-rate"
+      ],
+      "field": "rate",
+      "raw": "335",
+      "normalized": "335",
+      "unit": "umol/g/h",
+      "status": "active"
+    },
+    {
+      "eid": "e1-light",
+      "receipt_id": "table4",
+      "locator": "table4-entry3/light",
+      "binding_ids": [
+        "b1-light"
+      ],
+      "field": "light",
+      "raw": "solar simulator, AM 1.5 filter",
+      "normalized": "solar simulator, AM 1.5 filter",
+      "unit": null,
+      "status": "active"
+    },
+    {
+      "eid": "e1-donor_added",
+      "receipt_id": "table4",
+      "locator": "table4-entry3/donor_added",
+      "binding_ids": [
+        "b1-donor_added"
+      ],
+      "field": "donor_added",
+      "raw": true,
+      "normalized": true,
+      "unit": null,
+      "status": "active"
+    }
+  ]
+}
